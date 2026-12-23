@@ -2441,7 +2441,7 @@ function listenBlankIndexes(item, exercise) {
   'use strict';
 
   const labels = {
-    cards:'词卡完成', listen:'辨听完成', watch:'看剧完成', recap:'复盘完成'
+    test:'', cards:'词卡完成', listen:'辨听完成', watch:'看剧完成', recap:'复盘完成'
   };
   let media, soundContext, decodedAudio, active, warmedClip;
 
@@ -2659,6 +2659,12 @@ function listenBlankIndexes(item, exercise) {
     else window.setTimeout(warmClip, 200);
   };
   window.celebrateLesson = celebrate;
+  window.updateLessonCelebrationButton = () => {
+    const button = document.querySelector('[data-action="test-celebration"]');
+    if (!button) return;
+    button.disabled = !getMedia()?.video;
+    if (!button.disabled) button.removeAttribute('title');
+  };
   window.releaseLessonCelebration = () => {
     clear();
     if (!warmedClip) return;
@@ -3962,6 +3968,10 @@ document.querySelector('main').addEventListener('click', event => {
   }
   const drill = activeDrill();
   switch (control.dataset.action) {
+    case 'test-celebration':
+      stopVoice();
+      window.celebrateLesson('test');
+      break;
     case 'start-audio': readCard(); break;
     case 'toggle-word-audio': toggleCardAudio('autoWordEnabled'); break;
     case 'toggle-example-audio': toggleCardAudio('autoExampleEnabled'); break;
@@ -4036,6 +4046,7 @@ window.addEventListener('pageshow', event => {
   for (const id of readIgnoredCards()) if (!ignoredCards.has(id)) hideIgnoredCard(id);
 });
 window.addEventListener('pagehide', event => { if (!event.persisted) disposeVideo?.(); });
+window.updateLessonCelebrationButton();
 renderTab();
 const shortLandscape = window.matchMedia('(min-width: 480px) and (max-height: 500px) and (orientation: landscape)');
 function alignLandscapePractice() {
