@@ -3322,8 +3322,7 @@ function renderAnswers(prefix) {
       remaining+' 张</button></div>' : '')+'</div>'+
     segmentWatchButton()+
     '<section class="answer-group"><h3>老朋友</h3>'+rows(ordered.filter(firstTry), true)+'</section>'+
-    '<section class="answer-group"><h3>新朋友</h3>'+rows(later, false)+'</section>'+
-    (remaining ? '<button type="button" class="primary" data-action="resume-cards">重背 '+remaining+' 张</button>' : '');
+    '<section class="answer-group"><h3>新朋友</h3>'+rows(later, false)+'</section>';
 }
 
 function answerDetailCard() {
