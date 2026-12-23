@@ -4223,19 +4223,18 @@ document.addEventListener('episode-library-open', () => {
   }
 
   const titleText = document.createRange();
-  titleText.selectNodeContents(heading);
   let previousTitleWidth = -1;
   function fitTitle(force = false) {
     const available = titleCopy.clientWidth;
     if (!available || (!force && available === previousTitleWidth)) return;
     previousTitleWidth = available;
     heading.style.removeProperty('font-size');
+    titleText.selectNodeContents(heading);
     const naturalWidth = titleText.getBoundingClientRect().width;
     if (naturalWidth <= available) return;
     const naturalSize = parseFloat(getComputedStyle(heading).fontSize);
     heading.style.fontSize = Math.max(12, Math.floor(naturalSize * (available - 2) / naturalWidth)) + 'px';
   }
-  fitTitle();
   new ResizeObserver(() => fitTitle()).observe(titleCopy);
   document.fonts?.ready.then(() => fitTitle(true));
 
@@ -4458,6 +4457,7 @@ document.addEventListener('episode-library-open', () => {
     status.textContent = viewing ? '' : selectedEpisode ? '本集练习待制作。' : '请选择一集。';
     if (toolMenu) toolMenu.hidden = !viewing;
     main.classList.toggle('library-empty', !viewing);
+    fitTitle(true);
     if (openingLibrary) document.dispatchEvent(new Event('episode-library-open'));
     renderedShow = selectedShow;
     renderedSeason = selectedSeason;
