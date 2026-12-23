@@ -756,19 +756,14 @@ main > header > .episode-picker {
 
 .episode-heading-tools {
   flex: none;
+  justify-content: flex-end;
 }
 
-.episode-heading-tools summary {
+.episode-heading-tools[hidden] {
   display: none;
 }
 
-.episode-heading-tools .header-tools {
-  justify-content: flex-end;
-  flex-wrap: nowrap;
-  gap: 5px;
-}
-
-.episode-heading-tools .header-tools button {
+.episode-heading-tools button {
   min-height: 30px;
   padding: 4px 7px;
   font-size: 11px;
@@ -783,37 +778,6 @@ main > header > .episode-picker {
   .episode-heading-tools {
     align-self: flex-start;
     margin-top: 4px;
-  }
-
-  .episode-heading-tools summary {
-    display: grid;
-    place-items: center;
-    width: 31px;
-    height: 32px;
-    border: 1px solid var(--plum-border);
-    border-radius: 8px;
-    color: var(--plum-muted);
-    cursor: pointer;
-    font-size: 20px;
-    line-height: 1;
-    list-style: none;
-  }
-
-  .episode-heading-tools summary::-webkit-details-marker { display: none; }
-  .episode-heading-tools summary:focus-visible { outline-color: var(--header-gold); }
-
-  .episode-heading-tools .header-tools {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    z-index: 2;
-    width: max-content;
-    margin-top: 5px;
-    padding: 6px;
-    border: 1px solid var(--plum-border);
-    border-radius: 8px;
-    background: var(--header-plum);
-    box-shadow: 0 4px 14px #18112166;
   }
 }
 
@@ -1045,9 +1009,7 @@ main.site-loading .header-tools {
     <div class="row between header-tools">
       <b></b>
       <div class="row">
-        <button type="button" data-action="test-celebration" disabled title="庆祝片段待添加">测试庆祝</button>
-        <button type="button" data-action="reset-lesson">清除本集缓存</button>
-        <button type="button" data-action="reset-all">清除所有缓存</button>
+        <button type="button" data-action="test-celebration" disabled title="庆祝片段待添加">庆祝一下</button>
       </div>
     </div>
     <h1>无字幕</h1>
@@ -3139,69 +3101,6 @@ function toggleCardAudio(preference) {
   else if (playing) stopVoice();
 }
 
-function resetLesson() {
-  if (!window.confirm('清除本集的词卡、辨听和看剧复盘记录，并从头开始？')) return;
-  stopVoice();
-  watchStudy.suspend();
-  pendingWatchCelebration = false;
-  disposeVideo?.({forgetPosition:true});
-  disposeVideo = null;
-  playerLoaded = false;
-  fillDraft = [];
-  activated = false;
-  $('notice').textContent = '';
-  viewedAnswer = null;
-  answerScrollTop = 0;
-  recapReturnCue = null;
-  const skipped = state.listenSkipped;
-  Object.assign(state, newProgress(), {listenSkipped:skipped});
-  state.listenQueue = eligibleDrills(drillOrder);
-  restoreAutomaticCompletions(state);
-  try {
-    for (const key of [KEY, ...RETIRED_KEYS]) localStorage.removeItem(key);
-  } catch { /* In-memory practice remains available if storage is blocked. */ }
-  save();
-  renderTab();
-  readCard();
-}
-
-const mediaCacheKey = 'english-listen.media-version';
-
-async function resetAll() {
-  if (!window.confirm('清除全部剧集的进度、设置、跳过记录和本应用的音视频缓存？')) return;
-  const isLessonKey = key => key?.startsWith('english-listen.') || key?.startsWith('office.booze-cruise.');
-  try {
-    const version = Array.from(crypto.getRandomValues(new Uint8Array(12)), byte=>byte.toString(16).padStart(2,'0')).join('');
-    for (const key of Object.keys(localStorage)) {
-      if (key !== mediaCacheKey && (isLessonKey(key) || key === KEY || RETIRED_KEYS.includes(key))) localStorage.removeItem(key);
-    }
-    localStorage.setItem(mediaCacheKey, version);
-  } catch {
-    $('notice').textContent = '浏览器未允许清除本应用的存储。';
-    return;
-  }
-  stopVoice();
-  voice.removeAttribute('src');
-  voice.load();
-  warmCardAudio();
-  watchStudy.suspend();
-  disposeVideo?.({forgetPosition:true});
-  window.releaseLessonCelebration?.();
-  let cacheBlocked = false;
-  try {
-    if (window.caches) {
-      const names = await caches.keys();
-      await Promise.all(names.filter(isLessonKey).map(name=>caches.delete(name)));
-    }
-  } catch { cacheBlocked = true; }
-  if (cacheBlocked) window.alert('学习数据已清除。浏览器限制了音视频缓存清理，下次播放将重新请求。');
-  location.reload();
-}
-
-window.addEventListener('storage', event => {
-  if (event.key === mediaCacheKey && event.newValue) location.reload();
-});
-
 function setTab(tab) {
   if (!tabs.includes(tab) || tab === state.tab) return;
   stopVoice();
@@ -4063,8 +3962,6 @@ document.querySelector('main').addEventListener('click', event => {
   }
   const drill = activeDrill();
   switch (control.dataset.action) {
-    case 'reset-lesson': resetLesson(); break;
-    case 'reset-all': resetAll(); break;
     case 'start-audio': readCard(); break;
     case 'toggle-word-audio': toggleCardAudio('autoWordEnabled'); break;
     case 'toggle-example-audio': toggleCardAudio('autoExampleEnabled'); break;
@@ -4193,27 +4090,11 @@ document.addEventListener('episode-library-open', () => {
   titleCopy.append(heading, episodeInfo);
   titleLine.append(titleCopy);
   titleLine.after(status);
-  let toolMenu;
   if (tools) {
     const previousLabel = tools.querySelector('b');
     if (previousLabel) previousLabel.hidden = true;
-    toolMenu = document.createElement('details');
-    toolMenu.className = 'episode-heading-tools';
-    const summary = document.createElement('summary');
-    summary.setAttribute('aria-label', '测试工具');
-    summary.title = '测试工具';
-    summary.textContent = '⋯';
-    toolMenu.append(summary, tools);
-    titleLine.append(toolMenu);
-    const compact = window.matchMedia('(max-width: 560px)');
-    const syncTools = () => { toolMenu.open = !compact.matches; };
-    syncTools();
-    compact.addEventListener('change', syncTools);
-    tools.addEventListener('click', event => {
-      if (!compact.matches || !event.target.closest('button')) return;
-      toolMenu.open = false;
-      summary.focus({preventScroll:true});
-    });
+    tools.classList.add('episode-heading-tools');
+    titleLine.append(tools);
   }
 
   const titleText = document.createRange();
@@ -4443,7 +4324,7 @@ document.addEventListener('episode-library-open', () => {
     episodeInfo.textContent = viewing ? `${show.title} · ${label}` : '';
     status.hidden = viewing || !inSeason.size;
     status.textContent = viewing ? '' : selectedEpisode ? '本集练习待制作。' : '请选择一集。';
-    if (toolMenu) toolMenu.hidden = !viewing;
+    if (tools) tools.hidden = !viewing;
     main.classList.toggle('library-empty', !viewing);
     fitTitle(true);
     if (openingLibrary) document.dispatchEvent(new Event('episode-library-open'));
