@@ -16,7 +16,7 @@ button,a.button,input{font:inherit;min-height:44px;color:var(--ink);border:1px s
 button,a.button{cursor:pointer;font-weight:650;touch-action:manipulation}button:hover,a.button:hover{background:#eae2f1}button:disabled{opacity:.48;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--iris);outline-offset:2px}
 [role=tab]{padding:7px 3px;min-height:42px;font-size:15px;border-color:transparent;background:transparent}[role=tab][aria-selected=true]{background:#fffefa;color:var(--iris);border-color:#d9cee6}
 [role=tabpanel]{border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;background:var(--paper);padding:20px 24px;min-width:0}
-[hidden]{display:none!important}.sound-tools,.row,.wide-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{justify-content:space-between}
+[hidden]{display:none!important}.sound-tools,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{justify-content:space-between}
 #panel-cards,#panel-listen{padding-block-start:clamp(10px,2vw,16px)}
 .sound-tools{margin:0 0 6px;row-gap:4px}.sound-tools button{min-height:34px;padding:4px 9px;font-size:13px}
 .primary{background:var(--iris);border-color:var(--iris);color:white}.primary:hover{background:#473989}.subtle{background:transparent;border-color:transparent;color:var(--iris)}.subtle:hover{background:#eee8f4}.danger{background:#faf0eb;color:#8e402d;border-color:#e9d2c8}
@@ -24,7 +24,32 @@ button,a.button{cursor:pointer;font-weight:650;touch-action:manipulation}button:
 .study-card{background:var(--surface);border:1px solid #e6dcee;border-radius:13px;padding:19px;min-height:171px;margin:13px 0 12px}
 .gloss{font-size:18px;font-weight:700;margin:8px 0 3px}.tip{font-size:14px;overflow-wrap:anywhere}
 .progress{height:7px;border-radius:10px;background:#e6dfea;overflow:hidden;margin-top:6px}.progress span{display:block;height:100%;background:var(--iris);border-radius:10px}
-.wide-buttons{display:grid;grid-template-columns:1fr 1fr}.wide-buttons button{min-height:48px}.wide-buttons .only{grid-column:1 / -1}
+.wide-buttons {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  border: 1px solid #b79b84;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.wide-buttons > button {
+  min-height: 48px;
+  padding-inline: 8px;
+  border: 0;
+  border-radius: 0;
+  background: #f3eff5;
+  color: #3d3448;
+}
+.wide-buttons > button + button { border-inline-start: 1px solid #b79b84; }
+.wide-buttons > .primary { background: #55495e; color: #fff9f2; }
+.wide-buttons > button:hover { background: #e9e1ec; }
+.wide-buttons > .primary:hover { background: #64566e; }
+.wide-buttons > button:active { background: #ded4e2; }
+.wide-buttons > .primary:active { background: #45394e; }
+.wide-buttons > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+.wide-buttons > .only { grid-column: 1 / -1; }
 #cards-content,#panel-listen{overflow-anchor:none}
 #cards-content::before,#panel-listen::before{content:"";display:block;height:var(--practice-scroll-space,0px)}
 .study-checkpoint-actions {
@@ -508,7 +533,7 @@ header:has(>b) h1{grid-column:1/-1}
     border-inline-start: 1px solid var(--line);
     padding-inline-start: 24px;
   }
-  .card-practice-actions, .listen-practice-actions {
+  .listen-practice-actions:not(:has(.wide-buttons)) {
     max-inline-size: 850px;
     margin-inline: auto;
   }
@@ -613,19 +638,16 @@ main > nav[role="tablist"] [data-complete]::after {
   background: #61487b;
 }
 
-.wide-buttons > :is([data-action="miss-card"], [data-action="reveal-listen"]),
 .answers-list .change-rating {
   background: var(--soft-plum);
   border-color: #c9b6d7;
   color: var(--soft-plum-ink);
 }
 
-.wide-buttons > :is([data-action="miss-card"], [data-action="reveal-listen"]):hover,
 .answers-list .change-rating:hover {
   background: #d5c3e3;
 }
 
-.wide-buttons > :is([data-action="miss-card"], [data-action="reveal-listen"]):active,
 .answers-list .change-rating:active {
   background: #cbb5dc;
 }
@@ -3412,7 +3434,7 @@ function renderCards(keepScroll = false) {
     '<button type="button" class="danger" data-action="miss-card">不认识</button>'+
     '<button type="button" class="primary" data-action="pass-card">认识</button>';
   presentPractice(area, prefix + renderCardFace(card, {revealed,practice:true})+
-    '<div class="wide-buttons card-practice-actions">'+actions+'</div>'+
+    '<div class="card-practice-actions"><div class="wide-buttons" role="group" aria-label="词卡操作">'+actions+'</div></div>'+
     '<div class="card-nav">'+previousCardButton()+'</div>', keepScroll);
 }
 
@@ -3673,7 +3695,8 @@ function renderListen(keepScroll = false) {
   const mainAction = feedback ? '<button type="button" data-action="next-listen" class="'+(leftAction ? '' : 'only ')+'primary">'+
     (!feedback.correct ? '再听这句' : pending.length ? '下一句' : '完成本段')+'</button>' :
     '<button type="submit" form="dictation-form" data-action="check-answer" class="primary">交卷</button>';
-  const actions = '<div class="wide-buttons listen-practice-actions">'+leftAction+mainAction+'</div>';
+  const actions = '<div class="listen-practice-actions"><div class="wide-buttons" role="group" aria-label="辨听操作">'+
+    leftAction+mainAction+'</div></div>';
   presentPractice(area, header+
     '<div class="listen-box listen-practice-panel'+(feedback ? ' is-revealed' : '')+(feedback?.correct ? ' is-correct' : '')+'">'+
     listenPlayback()+(feedback ? listeningFeedback(item, feedback) : listenResponseField(exercise))+
