@@ -1126,6 +1126,7 @@ function parseHostedEpisodeUrl(value) {
         .bc-film .bc-screen.bc-pointer-hidden:not(:has(.bc-segment-break:not([hidden]))),.bc-film .bc-screen.bc-pointer-hidden:not(:has(.bc-segment-break:not([hidden]))) *{cursor:none!important}
         .bc-film .bc-tools{position:absolute;z-index:1;bottom:0;left:0;right:0;display:flex;gap:4px;align-items:center;padding:8px 10px 6px;color:white;background:linear-gradient(transparent,#100e18e8)}
         .bc-film .bc-screen.bc-pointer-hidden .bc-tools:not(:has(:focus-visible)):not(.bc-options-open){opacity:0}
+        @media(hover:none) and (pointer:coarse){.bc-film .bc-screen[data-player-fullscreen][data-player-playing] .bc-tools{visibility:hidden}}
         .bc-film :is(.bc-tools,.bc-menu) button{border:1px solid transparent;border-radius:7px;color:inherit;background:transparent;min-height:36px;padding:3px 8px;line-height:1.2;flex:none}
         .bc-film :is(.bc-tools,.bc-menu) button:is(:hover,:focus-visible){border-color:#ffffffaa;background:#ffffff23;outline:none}
         .bc-film .bc-time{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1271,6 +1272,7 @@ function parseHostedEpisodeUrl(value) {
 
     function mediaLabels() {
       if (!video) return;
+      screen.toggleAttribute('data-player-playing', !video.paused && !video.ended);
       play.textContent = video.paused ? '▶' : '❚❚';
       play.setAttribute('aria-label', video.paused ? '播放' : '暂停');
       volume.value = video.muted ? 0 : video.volume;
@@ -1355,6 +1357,7 @@ function parseHostedEpisodeUrl(value) {
     function setFullscreenState(active, nativeEnd = false) {
       if (active === fullscreenActive) return;
       fullscreenActive = active;
+      screen.toggleAttribute('data-player-fullscreen', active);
       full.toggleAttribute('data-expanded', active);
       full.setAttribute('aria-label', active ? '退出全屏' : '全屏');
       clearTimeout(cursorTimer);
@@ -1499,6 +1502,7 @@ function parseHostedEpisodeUrl(value) {
       beforePause?.();
       const previous = video;
       video = null;
+      screen.removeAttribute('data-player-playing');
       tools.hidden = true;
       setMenu(false);
       previous.pause();
