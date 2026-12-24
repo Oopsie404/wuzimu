@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="application-name" content="无字幕">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>无字幕</title>
 <style>
 :root{--ink:#28243a;--muted:#686372;--iris:#5344a0;--line:#e1d9e8;--paper:#fffefa;--surface:#f3edf7;--wash:#f7f3ed;--serif:Iowan Old Style,Georgia,serif}
@@ -1101,8 +1103,17 @@ function parseHostedEpisodeUrl(value) {
         .bc-film .bc-stage{position:relative;aspect-ratio:16/9;width:100%;max-height:75vh;border-radius:14px;background:#111016}
         .bc-film .bc-screen{position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:#111016}
         .bc-film .bc-screen video{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;border-radius:0;object-fit:contain;background:#111016}
-        .bc-film .bc-screen{container-type:size}
-        .bc-film .bc-subtitles{position:absolute;z-index:1;inset-inline:4%;top:0;transform:translateY(clamp(4px,calc(var(--bc-caption-top,50cqh) - 50%),calc(100cqh - 100% - 4px)));pointer-events:none;text-align:center;color:white;font:600 clamp(14px,4.35cqh,52px)/1.24 -apple-system,BlinkMacSystemFont,Arial,sans-serif;text-shadow:0 1px 2px #000,0 0 4px #000}
+        .bc-film .bc-screen{container-type:size;--bc-picture-height:min(100cqh,calc(100cqw / var(--bc-video-aspect,1.7778)))}
+        .bc-film .bc-screen video{touch-action:pan-y pinch-zoom}
+        .bc-film .bc-screen video::cue{font-size:var(--bc-native-caption-size,100%)}
+        .bc-film .bc-cue-arrow{position:absolute;z-index:2;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:44px;height:52px;padding:0;border:1px solid #fff4;border-radius:16px;color:white;background:#17151d52;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 3px 14px #0003;touch-action:manipulation}
+        .bc-film .bc-cue-arrow:active{background:#fff4}
+        .bc-film .bc-cue-arrow[data-watch-action=previous]{inset-inline-start:max(8px,env(safe-area-inset-left))}
+        .bc-film .bc-cue-arrow[data-watch-action=next]{inset-inline-end:max(8px,env(safe-area-inset-right))}
+        .bc-film .bc-cue-arrow svg{width:20px;height:20px}
+        @media(any-pointer:coarse){.bc-film .bc-screen:has(.bc-cue-arrow:not([hidden])) .bc-subtitles{margin-inline:36px}}
+        @media not (any-pointer:coarse){.bc-film .bc-cue-arrow{display:none}}
+        .bc-film .bc-subtitles{position:absolute;z-index:1;inset-inline:4%;top:calc((100cqh - var(--bc-picture-height))/2);transform:translateY(clamp(4px,calc(var(--bc-picture-height) * var(--bc-caption-top,.5) - 50%),calc(var(--bc-picture-height) - 100% - 4px)));pointer-events:none;text-align:center;color:white;font:600 calc(clamp(13px,calc(var(--bc-picture-height) * .0435),52px) * var(--bc-caption-size,1))/1.24 -apple-system,BlinkMacSystemFont,Arial,sans-serif;text-shadow:0 1px 2px #000,0 0 4px #000}
         .bc-film .bc-subtitles span{padding:.09em .24em;white-space:pre-line;overflow-wrap:anywhere;background:#000b;box-decoration-break:clone;-webkit-box-decoration-break:clone}
         .bc-film [data-video-fullscreen] svg{display:block;width:19px;height:19px}
         .bc-film [data-video-fullscreen]:not([data-expanded]) .bc-exit-icon,.bc-film [data-video-fullscreen][data-expanded] .bc-expand-icon{display:none}
@@ -1133,10 +1144,11 @@ function parseHostedEpisodeUrl(value) {
         .bc-film .bc-menu{position:absolute;z-index:2;right:10px;bottom:50px;display:grid;gap:3px;padding:8px;border-radius:9px;color:white;background:#201b2af5;min-width:145px;max-height:calc(100% - 56px);overflow-y:auto}
         .bc-film .bc-menu button{text-align:left;padding-inline:9px;font-size:14px}
         .bc-film .bc-menu button[aria-pressed=true]{background:#5d5078;font-weight:700}
-        .bc-film .bc-caption-position{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;border-top:1px solid #ffffff35;padding:6px 9px 2px;font-size:13px}
-        .bc-film [data-caption-position-value]{color:#f2ccaa;font-variant-numeric:tabular-nums}
-        .bc-film .bc-caption-position input{grid-column:1/-1;width:100%;min-height:24px;padding:0;border:0;background:transparent;accent-color:#f2ccaa}
-        .bc-film .bc-caption-position input:focus-visible{outline:2px solid #f2ccaa;outline-offset:1px}
+        .bc-film .bc-caption-control{display:grid;gap:3px;border-top:1px solid #ffffff35;padding:6px 9px 2px;font-size:13px}
+        .bc-film .bc-caption-range{display:grid;grid-template-columns:auto minmax(90px,1fr) auto;gap:6px;align-items:center;white-space:nowrap;color:#f2ccaa}
+        .bc-film .bc-caption-range input{direction:ltr}
+        .bc-film .bc-caption-control input{width:100%;min-height:24px;padding:0;border:0;background:transparent;accent-color:#f2ccaa}
+        .bc-film .bc-caption-control input:focus-visible{outline:2px solid #f2ccaa;outline-offset:1px}
         .bc-film .bc-volume{width:clamp(44px,8vw,78px);flex:none;height:30px;min-height:0;padding:0;border:0;background:transparent;accent-color:white}
         .bc-film .bc-segment-break{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:8px;background:#100e186e;color:#fff}
         .bc-film .bc-segment-break-inner{max-width:100%;max-height:100%;overflow:auto;padding:12px 14px;border:1px solid #d4bb8c66;border-radius:12px;background:#251e32f5;text-align:center}
@@ -1146,11 +1158,19 @@ function parseHostedEpisodeUrl(value) {
         .bc-film .bc-segment-break-actions button+button{border-inline-start:1px solid #a296ae}
         .bc-film .bc-segment-break-actions button:focus-visible{outline:2px solid #f0c8aa;outline-offset:-3px}
         .bc-film .bc-instructions{margin:8px 0 0}
+        .bc-film .bc-swipe-hint{display:none}
+        @media(any-pointer:coarse){.bc-film .bc-swipe-hint{display:inline}.bc-film .bc-key-hint{display:none}}
         .bc-film .bc-status{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:7px}
         @media(max-width:480px){.bc-film .bc-tools{padding-inline:4px;gap:2px}.bc-film .bc-tools button{padding-inline:4px}.bc-film .bc-time{font-size:11px}.bc-film .bc-menu{padding:4px;gap:1px}.bc-film .bc-menu button{min-height:28px}}
       </style>
       <div class="bc-stage"><div class="bc-screen" tabindex="-1">
         <div class="bc-subtitles" data-video-subtitles hidden><span></span></div>
+        <button type="button" class="bc-cue-arrow" data-watch-overlay-action data-watch-action="previous" aria-label="上一句" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <button type="button" class="bc-cue-arrow" data-watch-overlay-action data-watch-action="next" aria-label="下一句" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
         <div class="bc-tools" aria-label="视频控制" role="group" hidden>
           <button type="button" data-video-play aria-label="播放">▶</button>
           <span class="bc-time" aria-hidden="true">0:00 / 0:00</span>
@@ -1171,9 +1191,19 @@ function parseHostedEpisodeUrl(value) {
           <button type="button" data-caption-mode="pause" aria-pressed="true">仅暂停时显示</button>
           <button type="button" data-caption-mode="en" aria-pressed="false">英文字幕</button>
           <button type="button" data-caption-mode="bilingual" aria-pressed="false">中英字幕</button>
-          <label class="bc-caption-position">字幕位置<span data-caption-position-value aria-hidden="true">50%</span>
-            <input type="range" min="12" max="88" step="1" value="50" data-caption-position aria-label="字幕位置" aria-valuetext="距画面顶部 50%">
+          <label class="bc-caption-control">字幕位置
+            <span class="bc-caption-range"><span aria-hidden="true">下</span>
+              <input type="range" min="12" max="88" step="1" value="50" data-caption-position aria-label="字幕位置">
+              <span aria-hidden="true">上</span>
+            </span>
           </label>
+          <label class="bc-caption-control">字幕大小
+            <span class="bc-caption-range"><span aria-hidden="true">小</span>
+              <input type="range" min="65" max="155" step="5" value="100" data-caption-size aria-label="字幕大小">
+              <span aria-hidden="true">大</span>
+            </span>
+          </label>
+          <button type="button" data-study-fullscreen hidden>网页全屏练习</button>
         </div>
         <div class="bc-segment-break" role="dialog" aria-modal="true" aria-label="分段学习提示" hidden>
           <div class="bc-segment-break-inner">
@@ -1191,7 +1221,7 @@ function parseHostedEpisodeUrl(value) {
         <button type="button" data-watch-action="next">下一句</button>
         <button type="button" data-watch-action="review" aria-pressed="false">记录当前句</button>
       </div>
-      <p class="quiet bc-instructions" hidden>暂停时显示字幕并回到句首。←／→ 切换台词。停留满 1 秒纳入复盘，满 1 分钟撤销本次自动记录。</p>
+      <p class="quiet bc-instructions" hidden>暂停时显示字幕并回到句首。<span class="bc-key-hint">←／→ 切换台词。</span><span class="bc-swipe-hint">左划上一句，右划下一句。</span>停留满 1 秒纳入复盘，满 1 分钟撤销本次自动记录。</p>
       <div class="bc-status" hidden>
         <p class="quiet" role="status"></p>
         <button type="button" data-hosted-video hidden>重试加载</button>
@@ -1208,6 +1238,8 @@ function parseHostedEpisodeUrl(value) {
     const full = root.querySelector('[data-video-fullscreen]');
     const menu = root.querySelector('.bc-menu');
     const captionSlider = menu.querySelector('[data-caption-position]');
+    const sizeSlider = menu.querySelector('[data-caption-size]');
+    const studyFull = menu.querySelector('[data-study-fullscreen]');
     const volume = root.querySelector('.bc-volume');
     const timeline = root.querySelector('.bc-timeline');
     const timelineTrack = root.querySelector('.bc-timeline-track');
@@ -1216,6 +1248,7 @@ function parseHostedEpisodeUrl(value) {
     let video = null, disposed = false, cursorTimer = null, lastPointer = null;
     let fullscreenActive = false, viewportScrollTop = null, restoreFullscreenFocus = true;
     let timelineParts = [];
+    let touchStart = null, suppressVideoClickUntil = 0;
 
     function announce(state, message) {
       status.textContent = message;
@@ -1331,6 +1364,7 @@ function parseHostedEpisodeUrl(value) {
       screen.classList.toggle('bc-pointer-hidden', active && isPlayerFullscreen() && matchMedia('(hover: hover)').matches);
       if (active) alignFullscreenReturn();
       else {
+        if (nativeEnd) alignFullscreenReturn();
         if (restoreFullscreenFocus && !tools.hidden) full.focus({preventScroll:true});
         restoreFullscreenFocus = true;
         container.dispatchEvent(new CustomEvent('episode-fullscreen-exit', {detail:{native:nativeEnd}}));
@@ -1375,18 +1409,37 @@ function parseHostedEpisodeUrl(value) {
       }
     }
 
-    full.onclick = () => {
+    function canFullscreenScreen() {
+      return (typeof screen.requestFullscreen === 'function' && document.fullscreenEnabled) ||
+        (typeof screen.webkitRequestFullscreen === 'function' && document.webkitFullscreenEnabled);
+    }
+
+    function requestFullscreen(study = false) {
       if (fullscreenActive) {
         closeFullscreen();
         return;
       }
+      if (!video) return;
+      setMenu(false);
       container.dispatchEvent(new Event('episode-fullscreen-request'));
       screen.focus({preventScroll:true});
-      if (typeof screen.requestFullscreen === 'function' && document.fullscreenEnabled) {
-        try { screen.requestFullscreen().catch(openViewportFullscreen); }
-        catch { openViewportFullscreen(); }
-      } else openViewportFullscreen();
-    };
+      try {
+        if (canFullscreenScreen()) {
+          const request = document.fullscreenEnabled ? screen.requestFullscreen : screen.webkitRequestFullscreen;
+          request.call(screen)?.catch(openViewportFullscreen);
+        } else if (!study && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches &&
+                   video.webkitSupportsFullscreen !== false && typeof video.webkitEnterFullscreen === 'function') {
+          video.controls = true;
+          video.webkitEnterFullscreen();
+        } else openViewportFullscreen();
+      } catch {
+        video.controls = false;
+        openViewportFullscreen();
+      }
+    }
+
+    full.onclick = () => requestFullscreen();
+    studyFull.onclick = () => requestFullscreen(true);
     container.addEventListener('episode-fullscreen-close', () => closeFullscreen(false), {signal:playerEvents.signal});
     document.addEventListener('keydown', event => {
       if (!isPlayerFullscreen()) return;
@@ -1422,15 +1475,30 @@ function parseHostedEpisodeUrl(value) {
       setMenu(false);
       more.focus({preventScroll:true});
     };
-    function reportCaptionPosition(save) {
-      container.dispatchEvent(new CustomEvent('episode-caption-position', {
-        detail:{position:captionSlider.valueAsNumber, save}
-      }));
+    function reportCaptionSetting(name, value, save) {
+      container.dispatchEvent(new CustomEvent('episode-caption-' + name, {detail:{[name]:value, save}}));
     }
-    captionSlider.oninput = () => reportCaptionPosition(false);
-    captionSlider.onchange = () => reportCaptionPosition(true);
+    captionSlider.oninput = () => reportCaptionSetting('position', 100-captionSlider.valueAsNumber, false);
+    captionSlider.onchange = () => reportCaptionSetting('position', 100-captionSlider.valueAsNumber, true);
+    sizeSlider.oninput = () => reportCaptionSetting('size', sizeSlider.valueAsNumber, false);
+    sizeSlider.onchange = () => reportCaptionSetting('size', sizeSlider.valueAsNumber, true);
     screen.addEventListener('pointerdown', event => {
       if (!event.target.closest('.bc-menu, [data-video-more]')) setMenu(false);
+      touchStart = null;
+      suppressVideoClickUntil = 0;
+      if (event.isPrimary && event.pointerType === 'touch' && event.target === video) {
+        touchStart = {id:event.pointerId, x:event.clientX, y:event.clientY};
+      }
+    });
+    screen.addEventListener('pointercancel', () => { touchStart = null; });
+    screen.addEventListener('pointerup', event => {
+      if (touchStart?.id !== event.pointerId) return;
+      const dx = event.clientX - touchStart.x;
+      const dy = event.clientY - touchStart.y;
+      touchStart = null;
+      if (Math.abs(dx) < 42 || Math.abs(dx) < 1.35 * Math.abs(dy)) return;
+      suppressVideoClickUntil = performance.now() + 450;
+      container.dispatchEvent(new CustomEvent('episode-cue-step', {detail:dx < 0 ? -1 : 1}));
     });
     timeline.oninput = () => {
       if (!video) return;
@@ -1471,11 +1539,15 @@ function parseHostedEpisodeUrl(value) {
         if (current !== video) return;
         if (position > 0 && position < current.duration) current.currentTime = position;
         tools.hidden = false;
+        if (current.videoWidth && current.videoHeight) screen.style.setProperty('--bc-video-aspect', current.videoWidth/current.videoHeight);
+        studyFull.hidden = !!canFullscreenScreen() || typeof current.webkitEnterFullscreen !== 'function';
         mediaLabels();
         syncProgress();
         announce('ready','');
       }, {once:true});
-      current.addEventListener('click', () => { if (!current.controls) togglePlayback(); });
+      current.addEventListener('click', () => {
+        if (!current.controls && performance.now() >= suppressVideoClickUntil) togglePlayback();
+      });
       current.addEventListener('play', mediaLabels);
       current.addEventListener('pause', () => { if (current === video) { remember(); mediaLabels(); } });
       current.addEventListener('timeupdate', syncProgress);
@@ -1604,13 +1676,17 @@ function alignSpokenDictation(attempt, expected, following) {
     const hostedCues = timelineFor(true);
     const modes = ['pause','en','bilingual'];
     const positionKey = captionKey + '.position';
+    const sizeKey = captionKey + '.size';
     const validPosition = position => Number.isInteger(position) && position >= 12 && position <= 88;
-    let captionMode = 'pause', captionPosition = 50;
+    const validSize = size => Number.isInteger(size) && size >= 65 && size <= 155;
+    let captionMode = 'pause', captionPosition = 50, captionSize = 100;
     try {
       const saved = localStorage.getItem(captionKey);
       if (modes.includes(saved)) captionMode = saved;
       const savedPosition = Number(localStorage.getItem(positionKey));
       if (validPosition(savedPosition)) captionPosition = savedPosition;
+      const savedSize = Number(localStorage.getItem(sizeKey));
+      if (validSize(savedSize)) captionSize = savedSize;
     } catch {}
 
     let video = null, timeline = localCues, listeners = null;
@@ -1683,16 +1759,21 @@ function alignSpokenDictation(attempt, expected, following) {
       container.querySelectorAll('[data-caption-mode]').forEach(option => {
         option.setAttribute('aria-pressed', String(option.dataset.captionMode === captionMode));
       });
-      updatePositionControl();
+      updateCaptionControls();
     }
 
-    function updatePositionControl() {
-      container.querySelector('[data-video-subtitles]')?.style.setProperty('--bc-caption-top', `${captionPosition}cqh`);
-      const slider = container.querySelector('[data-caption-position]');
-      if (!slider) return;
-      slider.value = String(captionPosition);
-      slider.setAttribute('aria-valuetext', `距画面顶部 ${captionPosition}%`);
-      container.querySelector('[data-caption-position-value]').textContent = `${captionPosition}%`;
+    function updateCaptionControls() {
+      const screen = container.querySelector('.bc-screen');
+      if (!screen) return;
+      screen.style.setProperty('--bc-caption-top', String(captionPosition / 100));
+      screen.style.setProperty('--bc-caption-size', String(captionSize / 100));
+      screen.style.setProperty('--bc-native-caption-size', `${captionSize}%`);
+      const position = screen.querySelector('[data-caption-position]');
+      position.value = String(100-captionPosition);
+      position.setAttribute('aria-valuetext', `距画面底部 ${100-captionPosition}%`);
+      const size = screen.querySelector('[data-caption-size]');
+      size.value = String(captionSize);
+      size.setAttribute('aria-valuetext', `${captionSize}%`);
     }
 
     function positionCue(cue) {
@@ -1713,10 +1794,20 @@ function alignSpokenDictation(attempt, expected, following) {
           if (!entries) continue;
           for (let i = 0; i < entries.length; i++) entries[i].line = position;
         }
-        updatePositionControl();
+        updateCaptionControls();
       }
       if (save) {
         try { localStorage.setItem(positionKey, String(captionPosition)); } catch {}
+      }
+    }
+
+    function setCaptionSize(event) {
+      const {size, save} = event.detail;
+      if (!validSize(size)) return;
+      captionSize = size;
+      updateCaptionControls();
+      if (save) {
+        try { localStorage.setItem(sizeKey, String(size)); } catch {}
       }
     }
 
@@ -1787,6 +1878,8 @@ function alignSpokenDictation(attempt, expected, following) {
       const controls = container.querySelector('[data-watch-controls]');
       if (!controls) return;
       controls.hidden = !video;
+      const arrows = container.querySelectorAll('[data-watch-overlay-action]');
+      for (const button of arrows) button.hidden = !video?.paused || video.ended || !!segmentPrompt || !timeline.length;
       if (!video) return;
       const index = visibleCueIndex();
       const id = timeline[index]?.id;
@@ -1795,6 +1888,7 @@ function alignSpokenDictation(attempt, expected, following) {
       pauseOnly.disabled = !!segmentPrompt || (video.paused && !autoReviewPause);
       controls.querySelector('[data-watch-action="previous"]').disabled = !!segmentPrompt || index < 1;
       controls.querySelector('[data-watch-action="next"]').disabled = !!segmentPrompt || index + 1 >= timeline.length;
+      for (const button of arrows) button.disabled = button.dataset.watchAction === 'previous' ? index < 1 : index + 1 >= timeline.length;
       const review = controls.querySelector('[data-watch-action="review"]');
       review.disabled = !!segmentPrompt || id === undefined;
       review.setAttribute('aria-pressed', String(recorded));
@@ -2149,7 +2243,7 @@ function alignSpokenDictation(attempt, expected, following) {
       if ((!direction && !space) || !video || watchTab?.hidden || event.altKey || event.ctrlKey || event.metaKey ||
           event.shiftKey) return;
       const target = event.target;
-      if (target?.closest?.('[data-caption-position], .episode-heading-tools, .bc-segment-break')) return;
+      if (target?.closest?.('[data-caption-position], [data-caption-size], .episode-heading-tools, .bc-segment-break')) return;
       if (segmentPrompt) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -2169,6 +2263,8 @@ function alignSpokenDictation(attempt, expected, following) {
         step(direction);
       }
     }
+
+    function touchStep(event) { step(event.detail); }
 
     function jumpToCue(id) {
       cancelPreview();
@@ -2258,6 +2354,8 @@ function alignSpokenDictation(attempt, expected, following) {
     container.addEventListener('episode-video-state',sourceChanged);
     container.addEventListener('episode-caption-mode',setCaptionMode);
     container.addEventListener('episode-caption-position',setCaptionPosition);
+    container.addEventListener('episode-caption-size',setCaptionSize);
+    container.addEventListener('episode-cue-step',touchStep);
     container.addEventListener('click',onSegmentBreakAction);
     container.addEventListener('click',studyAction);
     window.addEventListener('keydown',keyboard,true);
@@ -2285,6 +2383,8 @@ function alignSpokenDictation(attempt, expected, following) {
         container.removeEventListener('episode-video-state',sourceChanged);
         container.removeEventListener('episode-caption-mode',setCaptionMode);
         container.removeEventListener('episode-caption-position',setCaptionPosition);
+        container.removeEventListener('episode-caption-size',setCaptionSize);
+        container.removeEventListener('episode-cue-step',touchStep);
         container.removeEventListener('click',onSegmentBreakAction);
         container.removeEventListener('click',studyAction);
         window.removeEventListener('keydown',keyboard,true);
