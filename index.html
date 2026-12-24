@@ -1119,6 +1119,10 @@ function parseHostedEpisodeUrl(value) {
         .bc-film [data-video-fullscreen]:not([data-expanded]) .bc-exit-icon,.bc-film [data-video-fullscreen][data-expanded] .bc-expand-icon{display:none}
         .bc-film .bc-screen:focus,.bc-film .bc-screen video:focus{outline:none}
         .bc-film .bc-screen:fullscreen{position:fixed;inset:0;width:100%;height:100%;max-height:none;border-radius:0;background:#000}
+        .bc-film .bc-screen[data-player-fullscreen] video{touch-action:none}
+        .bc-film .bc-screen[data-pull-active]{border-radius:18px;will-change:transform}
+        .bc-film .bc-screen[data-pull-settling]{transition:transform 220ms cubic-bezier(.22,.72,.21,1),border-radius 220ms ease}
+        @media(prefers-reduced-motion:reduce){.bc-film .bc-screen[data-pull-settling]{transition:none}}
         html.bc-viewport-open{overflow:hidden;overscroll-behavior:none}
         html.bc-viewport-open body{position:fixed;top:var(--bc-viewport-scroll);inset-inline:0;width:100%;overflow:hidden}
         .bc-film .bc-screen.bc-viewport-fullscreen{position:fixed;inset:0;z-index:1000;width:100%;height:100%;height:100dvh;border-radius:0;background:#000}
@@ -1247,7 +1251,7 @@ function parseHostedEpisodeUrl(value) {
     let video = null, disposed = false, cursorTimer = null, lastPointer = null;
     let fullscreenActive = false, viewportScrollTop = null, restoreFullscreenFocus = true;
     let timelineParts = [];
-    let touchStart = null, suppressVideoClickUntil = 0;
+    let touchStart = null, suppressVideoClickUntil = 0, pullTimer = null;
 
     function announce(state, message) {
       status.textContent = message;
@@ -1365,6 +1369,7 @@ function parseHostedEpisodeUrl(value) {
       screen.classList.toggle('bc-pointer-hidden', active && isPlayerFullscreen() && matchMedia('(hover: hover)').matches);
       if (active) alignFullscreenReturn();
       else {
+        resetPull();
         if (nativeEnd) alignFullscreenReturn();
         if (restoreFullscreenFocus && !tools.hidden) full.focus({preventScroll:true});
         restoreFullscreenFocus = true;
@@ -1471,23 +1476,80 @@ function parseHostedEpisodeUrl(value) {
     captionSlider.onchange = () => reportCaptionSetting('position', 100-captionSlider.valueAsNumber, true);
     sizeSlider.oninput = () => reportCaptionSetting('size', sizeSlider.valueAsNumber, false);
     sizeSlider.onchange = () => reportCaptionSetting('size', sizeSlider.valueAsNumber, true);
+    function resetPull() {
+      clearTimeout(pullTimer);
+      pullTimer = null;
+      touchStart = null;
+      screen.removeAttribute('data-pull-active');
+      screen.removeAttribute('data-pull-settling');
+      screen.style.removeProperty('transform');
+    }
+
+    function drawPull(distance) {
+      const move = Math.max(0, distance) * .82;
+      const scale = 1 - Math.min(.16, move / Math.max(1, screen.clientHeight) * .38);
+      screen.toggleAttribute('data-pull-active', move > 0);
+      screen.style.transform = `translate3d(0,${move}px,0) scale(${scale})`;
+    }
+
+    function settlePull(dismiss, distance = 0) {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const finish = () => {
+        resetPull();
+        if (dismiss) closeFullscreen(false);
+      };
+      if (reduceMotion) {
+        finish();
+        return;
+      }
+      screen.setAttribute('data-pull-settling', '');
+      if (dismiss) {
+        const move = Math.max(screen.clientHeight * .66, distance * .82 + 85);
+        screen.style.transform = `translate3d(0,${move}px,0) scale(.8)`;
+      } else {
+        drawPull(0);
+      }
+      pullTimer = setTimeout(finish, 220);
+    }
+
     screen.addEventListener('pointerdown', event => {
       if (!event.target.closest('.bc-menu, [data-video-more]')) setMenu(false);
-      touchStart = null;
+      if (pullTimer !== null || !event.isPrimary || event.pointerType !== 'touch' || event.target !== video) return;
       suppressVideoClickUntil = 0;
-      if (event.isPrimary && event.pointerType === 'touch' && event.target === video) {
-        touchStart = {id:event.pointerId, x:event.clientX, y:event.clientY};
-      }
+      touchStart = {id:event.pointerId, x:event.clientX, y:event.clientY,
+        time:performance.now(), canDismiss:isPlayerFullscreen(), axis:null};
     });
-    screen.addEventListener('pointercancel', () => { touchStart = null; });
-    screen.addEventListener('pointerup', event => {
+    screen.addEventListener('pointermove', event => {
       if (touchStart?.id !== event.pointerId) return;
       const dx = event.clientX - touchStart.x;
       const dy = event.clientY - touchStart.y;
+      if (!touchStart.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= 9) {
+        if (Math.abs(dx) > 1.25 * Math.abs(dy)) touchStart.axis = 'horizontal';
+        else if (dy > 1.25 * Math.abs(dx) && touchStart.canDismiss) touchStart.axis = 'pull';
+      }
+      if (touchStart.axis === 'pull') drawPull(dy);
+    });
+    screen.addEventListener('pointercancel', event => {
+      if (touchStart?.id !== event.pointerId) return;
+      const pulled = touchStart.axis === 'pull';
       touchStart = null;
-      if (Math.abs(dx) < 42 || Math.abs(dx) < 1.35 * Math.abs(dy)) return;
-      suppressVideoClickUntil = performance.now() + 450;
-      container.dispatchEvent(new CustomEvent('episode-cue-step', {detail:dx < 0 ? -1 : 1}));
+      if (pulled) settlePull(false);
+    });
+    screen.addEventListener('pointerup', event => {
+      if (touchStart?.id !== event.pointerId) return;
+      const start = touchStart;
+      touchStart = null;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (start.axis === 'pull') {
+        suppressVideoClickUntil = performance.now() + 450;
+        const threshold = Math.max(70, Math.min(145, screen.clientHeight * .20));
+        const flick = dy >= 48 && performance.now() - start.time < 225;
+        settlePull(dy >= threshold || flick, dy);
+      } else if (Math.abs(dx) >= 42 && Math.abs(dx) >= 1.35 * Math.abs(dy)) {
+        suppressVideoClickUntil = performance.now() + 450;
+        container.dispatchEvent(new CustomEvent('episode-cue-step', {detail:dx < 0 ? -1 : 1}));
+      }
     });
     timeline.oninput = () => {
       if (!video) return;
@@ -1497,6 +1559,7 @@ function parseHostedEpisodeUrl(value) {
 
     function release() {
       if (!video) return;
+      resetPull();
       closeFullscreen(false);
       remember();
       beforePause?.();
