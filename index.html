@@ -1203,7 +1203,6 @@ function parseHostedEpisodeUrl(value) {
               <span aria-hidden="true">大</span>
             </span>
           </label>
-          <button type="button" data-study-fullscreen hidden>网页全屏练习</button>
         </div>
         <div class="bc-segment-break" role="dialog" aria-modal="true" aria-label="分段学习提示" hidden>
           <div class="bc-segment-break-inner">
@@ -1239,7 +1238,6 @@ function parseHostedEpisodeUrl(value) {
     const menu = root.querySelector('.bc-menu');
     const captionSlider = menu.querySelector('[data-caption-position]');
     const sizeSlider = menu.querySelector('[data-caption-size]');
-    const studyFull = menu.querySelector('[data-study-fullscreen]');
     const volume = root.querySelector('.bc-volume');
     const timeline = root.querySelector('.bc-timeline');
     const timelineTrack = root.querySelector('.bc-timeline-track');
@@ -1409,12 +1407,7 @@ function parseHostedEpisodeUrl(value) {
       }
     }
 
-    function canFullscreenScreen() {
-      return (typeof screen.requestFullscreen === 'function' && document.fullscreenEnabled) ||
-        (typeof screen.webkitRequestFullscreen === 'function' && document.webkitFullscreenEnabled);
-    }
-
-    function requestFullscreen(study = false) {
+    full.onclick = () => {
       if (fullscreenActive) {
         closeFullscreen();
         return;
@@ -1423,23 +1416,16 @@ function parseHostedEpisodeUrl(value) {
       setMenu(false);
       container.dispatchEvent(new Event('episode-fullscreen-request'));
       screen.focus({preventScroll:true});
-      try {
-        if (canFullscreenScreen()) {
-          const request = document.fullscreenEnabled ? screen.requestFullscreen : screen.webkitRequestFullscreen;
-          request.call(screen)?.catch(openViewportFullscreen);
-        } else if (!study && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches &&
-                   video.webkitSupportsFullscreen !== false && typeof video.webkitEnterFullscreen === 'function') {
-          video.controls = true;
-          video.webkitEnterFullscreen();
-        } else openViewportFullscreen();
-      } catch {
-        video.controls = false;
+      const request = document.fullscreenEnabled && typeof screen.requestFullscreen === 'function'
+        ? screen.requestFullscreen
+        : document.webkitFullscreenEnabled && screen.webkitRequestFullscreen;
+      if (typeof request !== 'function') {
         openViewportFullscreen();
+        return;
       }
-    }
-
-    full.onclick = () => requestFullscreen();
-    studyFull.onclick = () => requestFullscreen(true);
+      try { request.call(screen)?.catch(openViewportFullscreen); }
+      catch { openViewportFullscreen(); }
+    };
     container.addEventListener('episode-fullscreen-close', () => closeFullscreen(false), {signal:playerEvents.signal});
     document.addEventListener('keydown', event => {
       if (!isPlayerFullscreen()) return;
@@ -1540,7 +1526,6 @@ function parseHostedEpisodeUrl(value) {
         if (position > 0 && position < current.duration) current.currentTime = position;
         tools.hidden = false;
         if (current.videoWidth && current.videoHeight) screen.style.setProperty('--bc-video-aspect', current.videoWidth/current.videoHeight);
-        studyFull.hidden = !!canFullscreenScreen() || typeof current.webkitEnterFullscreen !== 'function';
         mediaLabels();
         syncProgress();
         announce('ready','');
