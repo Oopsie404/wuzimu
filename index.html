@@ -637,6 +637,15 @@ html:not(.bc-viewport-open)::before {
   .bc-study-controls { gap: 4px; }
   .bc-study-controls button { font-size: 12px; }
 }
+
+main.site-loading #notice {
+  color:var(--muted);
+  font-size:15px;
+  text-align:center;
+  padding:24px 12px;
+}
+main.site-loading #notice:empty {display:none}
+main.site-loading #notice button {margin-inline-start:8px;font-size:14px}
 :root {
   --wash: #eee9f2;
   --paper: #fffdfd;
@@ -3327,8 +3336,6 @@ function createVideoRecap({panel, lesson, state, save, onResolve, onDismiss, onU
     if (node.hasAttribute('data-film-id')) {
       success='';
       show(Number(node.dataset.filmId));
-    } else if(node.classList.contains('film-play') && clip && video.paused && !video.error) {
-      video.play().catch(()=>{ if(clip) fail('点播放重试'); });
     } else act(node.dataset.film);
   });
   document.addEventListener('keydown',event=>{
@@ -3764,7 +3771,10 @@ function warmCardAudio(sources = []) {
 
 function warmPracticeCard(card, answerDetail = false) {
   const next = partCardQueue().find(id => lesson.cards[id] !== card);
-  warmCardAudio([card?.wordAudio, card?.audio, answerDetail ? null : lesson.cards[next]?.wordAudio]);
+  const limited = navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType);
+  warmCardAudio([state.autoWordEnabled ? card?.wordAudio : null,
+    !limited && state.autoExampleEnabled ? card?.audio : null,
+    !answerDetail && !limited && state.autoWordEnabled ? lesson.cards[next]?.wordAudio : null]);
 }
 
 function readCard() { speak(currentCardAutoSource()); }
@@ -3784,7 +3794,7 @@ function toggleCardAudio(preference) {
 function setTab(tab) {
   if (!tabs.includes(tab) || tab === state.tab) return;
   stopVoice();
-  if (tab !== 'cards') warmCardAudio();
+  warmCardAudio();
   if (state.tab === 'recap') filmRecap.leave();
   if (tab !== 'watch' && tab !== 'recap') recapReturnCue=null;
   recapAuto = tab === 'recap';
@@ -4377,6 +4387,10 @@ function gradeListening(revealed, entries = []) {
     state.listenMissCounts[id] = (state.listenMissCounts[id] ?? 0) + 1;
     if (!revealed && grade.retry) state.listenRetries[id] = grade.retry;
   }
+  if (correct && state.autoListenEnabled && !navigator.connection?.saveData) {
+    // The next cue is now certain. Use time spent reading the answer to load it.
+    warmCardAudio([lesson.drills[partDrillQueue()[0]]?.audio]);
+  }
   state.listenFeedback = {id, revealed, correct, attempt:grade.attempt, expected:grade.expected,
     blankIndexes:listenBlankIndexes(item,exercise)};
   if (revealed) state.listenFeedback.returnState = {entries};
@@ -4622,6 +4636,8 @@ document.querySelector('main').addEventListener('click', event => {
       state.dialogueEnabled = !state.dialogueEnabled;
       updateDialogueToggle(control);
       stopVoice();
+      if (state.tab==='cards') warmPracticeCard(answerDetailCard() ?? activeCard(), !!answerDetailCard());
+      else if (state.tab==='listen' && !navigator.connection?.saveData) warmCardAudio([activeDrill()?.audio]);
       save();
       break;
     case 'miss-card': markCard(false); break;
@@ -5063,9 +5079,21 @@ document.addEventListener('episode-library-open', () => {
   document.title = current.title + ' · 无字幕';
   catalog.textContent = JSON.stringify({...library, active: current.id});
 
+  const status = main.querySelector('#notice');
+  const waiting = setTimeout(()=>{
+    if (main.classList.contains('site-loading')) status.textContent='正在加载本集…';
+  }, 400);
   const loadingFailed = () => {
-    main.querySelector('#notice').textContent = '暂时无法加载本集。请刷新重试。';
+    clearTimeout(waiting);
+    main.removeAttribute('aria-busy');
+    const retry = document.createElement('button');
+    retry.type='button';
+    retry.textContent='重新加载';
+    retry.className='subtle';
+    retry.addEventListener('click',()=>location.reload(), {once:true});
+    status.replaceChildren('本集暂时没有加载成功。',retry);
   };
+  main.setAttribute('aria-busy','true');
 
   function resolveMedia({lesson, celebration}) {
     const base = new URL(lesson.episodeVideoUrl, location.href);
@@ -5130,6 +5158,9 @@ document.addEventListener('episode-library-open', () => {
     window.episodePayload = payload;
     try { localStorage.setItem(lastEpisodeKey, current.id); } catch {}
     resolveMedia(payload);
+    clearTimeout(waiting);
+    status.textContent='';
+    main.removeAttribute('aria-busy');
     main.classList.remove('site-loading');
     startLessonPage();
   }
@@ -5141,14 +5172,22 @@ document.addEventListener('episode-library-open', () => {
     catch { loadingFailed(); return; }
     showEpisode(payload);
   } else if (current.dataHref) {
-    const loader = document.createElement('script');
-    loader.src = current.dataHref;
-    loader.addEventListener('error', loadingFailed, {once:true});
-    loader.addEventListener('load', () => {
-      loader.remove();
-      showEpisode(window.episodePayload);
-    }, {once:true});
-    document.head.append(loader);
+    function loadData(attempt=0) {
+      const loader = document.createElement('script');
+      loader.src = current.dataHref;
+      loader.fetchPriority='high';
+      loader.addEventListener('error', () => {
+        loader.remove();
+        if (!attempt && navigator.onLine) setTimeout(()=>loadData(1),550);
+        else loadingFailed();
+      }, {once:true});
+      loader.addEventListener('load', () => {
+        loader.remove();
+        showEpisode(window.episodePayload);
+      }, {once:true});
+      document.head.append(loader);
+    }
+    loadData();
   } else {
     loadingFailed();
   }
