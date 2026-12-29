@@ -2941,7 +2941,17 @@ function listenBlankIndexes(item, exercise) {
   // words. Printed context can use a different variant, e.g. going to / gonna.
   const whole = {...exercise,spans:[{start:0,end:exercise.words.length}]};
   const [tokens] = listenRetryProjection(whole,original);
-  return tokens.flatMap(({indexes},index)=>indexes.some(id=>missed.has(id)) ? [index] : []);
+  const marked = tokens.flatMap(({indexes},index)=>indexes.some(id=>missed.has(id)) ? [index] : []);
+  if (marked.length || !tokens.length) return marked;
+  // An accepted written form may supply a word omitted in speech ("are we"
+  // vs "we"). Anchor a retry of just that gap to the next spoken word,
+  // or to the last spoken word for a trailing gap. Grading stays unchanged.
+  const anchors = new Set();
+  for (const id of missed) {
+    const next = tokens.findIndex(({indexes})=>indexes.some(index=>index>id));
+    anchors.add(next < 0 ? tokens.length-1 : next);
+  }
+  return [...anchors];
 }
 </script>
 <script>
