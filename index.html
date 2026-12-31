@@ -1317,6 +1317,137 @@ html:has(#wordbook[open]) {overflow:hidden;}
   .wb-top input {margin-top:3px;}
   #wordbook-list article {padding-block:10px;}
 }
+/* Global actions sit beside the title, outside the four episode-specific tabs. */
+.daily-tools {
+  display:flex; flex-direction:column; align-items:stretch; gap:2px;
+  font-variant-numeric:tabular-nums;
+}
+.episode-heading-tools .daily-tools :is(#daily-open,#open-wordbook) {
+  display:inline-flex; align-items:center; justify-content:flex-start; gap:7px;
+  margin:0; padding:6px 11px; min-height:34px; font-size:14px;
+  border:1px solid transparent; color:var(--header-gold); background:none;
+  -webkit-tap-highlight-color:transparent; border-radius:10px; line-height:1.3;
+}
+.episode-heading-tools .daily-tools #daily-open {
+  background:#f0c8aa10; border-color:#f0c8aa59; min-height:38px;
+}
+.episode-heading-tools .daily-tools #open-wordbook {justify-content:flex-end;font-weight:500;}
+.episode-heading-tools .daily-tools :is(#daily-open,#open-wordbook):is(:hover,:active) {background:#f0c8aa23;}
+.daily-tools svg {width:17px;height:17px;}
+#daily-count {color:#ffead7;font-size:13px;font-weight:550;}
+#daily-count:empty, #daily-open[data-complete] svg {display:none;}
+#daily-open[data-complete]::before {content:"✓";font-size:17px;font-weight:700;line-height:1;}
+main>.celebration-test {justify-content:flex-end; margin-top:4px;}
+main>.celebration-test button {
+  min-height:34px; padding:4px 9px; font-size:12px; font-weight:500; color:var(--muted);
+  border:none; background:transparent;
+}
+main>.celebration-test button:hover {background:var(--soft-plum);}
+main.library-empty>.celebration-test {display:none;}
+@media (max-width:700px), (orientation:landscape) and (max-height:500px) {
+  .episode-heading-line:has(.daily-tools:not([hidden])) {flex-wrap:wrap;gap:4px 10px;align-items:center;}
+  .episode-heading-line:has(.daily-tools:not([hidden])) .episode-heading-copy {flex-basis:100%;gap:4px 7px;}
+  .episode-heading-line:has(.daily-tools:not([hidden])) .episode-heading-tools {margin:0 0 -6px auto;}
+  .daily-tools {flex-direction:row; align-items:center; gap:7px;}
+  .episode-heading-tools .daily-tools :is(#daily-open,#open-wordbook) {font-size:13px;min-height:34px;padding:5px 8px;gap:5px;}
+}
+@media (max-width:700px) {
+  .episode-heading-line:has(.daily-tools:not([hidden])) .episode-heading-copy {display:contents;}
+  .episode-heading-line:has(.daily-tools:not([hidden])) .episode-heading-copy h1 {flex:0 0 100%;}
+  .episode-heading-line:has(.daily-tools:not([hidden])) .episode-heading-meta {
+    font-size:11px;
+  }
+  .episode-heading-tools .daily-tools #open-wordbook {padding-inline:3px;}
+}
+@media (max-width:370px) {
+  .episode-heading-line:has(.daily-tools:not([hidden])) .episode-heading-tools {margin-left:0;}
+}
+@media (min-width:701px) and (orientation:landscape) and (max-height:500px) {
+  .episode-heading-line:has(.daily-tools:not([hidden])) {flex-wrap:nowrap;}
+  .episode-heading-line:has(.daily-tools:not([hidden])) .episode-heading-copy {flex-basis:0;}
+  .episode-heading-line:has(.daily-tools:not([hidden])) .episode-heading-tools {margin:0;}
+}
+
+html:has(#daily-review[open]) {overflow:hidden;}
+#daily-review {
+  --gold:var(--header-gold,#f0c8aa); --dark:var(--header-plum,#2d273e);
+  margin:auto; width:min(580px,calc(100vw - 24px)); max-width:100%; max-height:92vh;
+  max-height:calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding:0; border:0; color:var(--ink); border-radius:20px; background:var(--paper);
+  box-shadow:0 20px 70px #160f2347; overscroll-behavior:contain;
+}
+#daily-review[open] {display:flex;flex-direction:column;}
+#daily-review::backdrop {background:#16102291;}
+.daily-bar {
+  display:flex; align-items:center; gap:12px; background:var(--dark); color:var(--gold);
+  flex:none; padding:10px 13px 10px 21px;
+}
+.daily-bar h2 {font-size:18px;margin:0;color:#fffbf5;}
+.daily-numbers {font-size:14px; font-variant-numeric:tabular-nums;}
+.daily-bar button {
+  display:flex; align-items:center; justify-content:center; background:none; color:inherit;
+  border:0; margin-left:auto; width:38px; min-height:38px; padding:0;
+}
+.daily-bar button:hover {background:#ffffff15;}
+.daily-meter {flex:none; height:4px; background:#e7dfee;}
+.daily-meter i {display:block; height:100%; background:#bf895f; transition:width .18s;}
+.daily-body {overflow-y:auto; overscroll-behavior:contain; padding:15px;}
+.daily-face {
+  border-radius:14px; padding:18px 22px 10px; background:var(--panel-plum); color:var(--plum-ink);
+  overflow-wrap:anywhere; display:flex; flex-direction:column; min-height:clamp(202px,37dvh,314px);
+}
+.daily-origin {color:var(--plum-muted);font-size:12px;letter-spacing:.035em;}
+.daily-prompt {flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-block:12px;text-align:center;}
+.daily-face button {
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  background:none;max-width:100%;min-width:0;border:none;padding:0;color:inherit;
+}
+.daily-face svg {flex:none;color:var(--gold);}
+.daily-term {font:600 clamp(28px,5.6vw,44px)/1.16 var(--serif);color:var(--gold);min-width:0;}
+.daily-ipa {font:20px/1.5 "Times New Roman",serif;}
+.daily-face .daily-listen {
+  font-size:17px;border-radius:12px;padding:10px 16px;
+  background:#ffffff0d;border:1px solid #f0c8aa66;
+}
+.daily-face button:hover {background:#ffffff0e;}
+.daily-face button:focus-visible,.daily-bar button:focus-visible {outline-color:var(--gold);}
+.daily-meaning {font-weight:650;font-size:22px;margin:8px 0 2px;}
+.daily-tip,.daily-translation {font-size:14px;color:var(--plum-muted);margin:0;}
+.daily-face.is-answer .daily-prompt {align-items:flex-start;text-align:left;}
+.daily-face.is-answer button {text-align:left;}
+.daily-face .daily-example {
+  border-top:1px solid #ffffff33;margin:14px 0 4px;padding-top:11px;border-radius:0;
+  font:clamp(21px,3.3vw,26px)/1.34 var(--serif);align-items:baseline;
+}
+.daily-example svg {align-self:flex-start; margin-top:4px;}
+.daily-notice {font-size:13px; color:var(--gold);text-align:center;margin:0;}
+.daily-body .wide-buttons {margin-top:12px;}
+.daily-body .wide-buttons button {min-height:51px;font-size:16px;}
+.daily-empty,.daily-done,.daily-loading {text-align:center; padding:30px 15px; margin:0;}
+.daily-body h3 {font-size:23px; margin:12px 0 5px;}
+.daily-body :is(.daily-empty,.daily-done) p {color:var(--muted);margin:5px 0;}
+.daily-medal {
+  display:inline-grid;place-items:center;width:65px;height:65px;
+  font-size:34px;line-height:1;border-radius:50%;color:var(--gold);background:var(--dark);
+  box-shadow:0 0 0 5px #f7e9da;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .daily-medal.pop {animation:daily-tick .68s ease both;}
+  @keyframes daily-tick {0%{transform:scale(.55);opacity:0}52%{transform:scale(1.13)}100%{transform:scale(1);opacity:1}}
+}
+@media (max-width:500px) {
+  .daily-body {padding:11px;}
+  .daily-face {padding:14px 15px 9px;}
+}
+@media (max-height:500px) {
+  .daily-bar {padding-block:3px;}
+  .daily-body {padding:9px;}
+  .daily-face {min-height:133px;padding:9px 14px;}
+  .daily-prompt {padding-block:3px;}
+  .daily-body .wide-buttons {position:sticky;bottom:0;z-index:1;background:var(--paper);box-shadow:0 -6px 0 var(--paper);}
+  .daily-body .wide-buttons button {min-height:44px;}
+  .daily-empty,.daily-done,.daily-loading {padding:12px;}
+}
 </style>
 </head>
 <body>
@@ -1324,7 +1455,13 @@ html:has(#wordbook[open]) {overflow:hidden;}
   <header>
     <div class="row between header-tools">
       <b></b>
-      <div class="row">
+      <div class="daily-tools" data-index="./daily-index.json?v=499edfa1fd87" hidden>
+        <button type="button" id="daily-open" aria-haspopup="dialog" aria-controls="daily-review">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.1 10A9 9 0 1 1 5 18M3 4v6h6m3-3v5l3 2"/></svg>
+          <span>今日复习</span><span id="daily-count"></span>
+        </button>
+      </div>
+      <div class="row celebration-test">
         <button type="button" data-action="test-celebration" disabled title="庆祝片段待添加">庆祝一下</button>
       </div>
     </div>
@@ -2729,7 +2866,7 @@ function alignSpokenDictation(attempt, expected, following, endings) {
       if ((!direction && !space) || !video || watchTab?.hidden || event.altKey || event.ctrlKey || event.metaKey ||
           event.shiftKey) return;
       const target = event.target;
-      if (target?.closest?.('[data-caption-position], [data-caption-size], .episode-heading-tools, .bc-segment-break')) return;
+      if (target?.closest?.('dialog, [data-caption-position], [data-caption-size], .episode-heading-tools, .bc-segment-break')) return;
       if (segmentPrompt) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -2859,6 +2996,11 @@ function alignSpokenDictation(attempt, expected, following, endings) {
         listened.delete(id);
         if (exclude) manuallyRemoved.add(id);
         else manuallyRemoved.delete(id);
+      },
+      pauseForTools() {
+        if (!video || video.paused) return;
+        ignoreNextPause = true;
+        video.pause();
       },
       suspend() {
         pendingCueId = null;
@@ -3082,7 +3224,7 @@ function listenBlankIndexes(item, exercise) {
   'use strict';
 
   const labels = {
-    test:'', cards:'词卡完成', listen:'辨听完成', watch:'看剧完成', recap:'复盘完成'
+    test:'', cards:'词卡完成', listen:'辨听完成', watch:'看剧完成', recap:'复盘完成', daily:'今日复习完成'
   };
   let media, soundContext, decodedAudio, active, warmedClip;
 
@@ -3244,7 +3386,8 @@ function listenBlankIndexes(item, exercise) {
     if (labels[section]) card.append(message);
     layer.append(card);
     const fullscreen = document.fullscreenElement || document.webkitFullscreenElement;
-    (fullscreen && fullscreen.tagName !== 'VIDEO' ? fullscreen : document.body).append(layer);
+    const review = section === 'daily' && document.querySelector('#daily-review[open]');
+    (review || (fullscreen && fullscreen.tagName !== 'VIDEO' ? fullscreen : document.body)).append(layer);
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const staticPreview = reducedMotion && Boolean(assets.audio);
@@ -3300,6 +3443,9 @@ function listenBlankIndexes(item, exercise) {
     else window.setTimeout(warmClip, 200);
   };
   window.celebrateLesson = celebrate;
+  window.stopReviewCelebration = () => {
+    if (active?.layer?.dataset.section === 'daily') clear();
+  };
   window.updateLessonCelebrationButton = () => {
     const button = document.querySelector('[data-action="test-celebration"]');
     if (!button) return;
@@ -3380,7 +3526,10 @@ window.createExampleWordbook = function ({panel, episode, esc, current, stop, en
       const tx = conn.transaction('words', ['get','getAll'].includes(method)?'readonly':'readwrite');
       const obj = tx.objectStore('words');
       const req = method === 'getAll' ? obj.getAll() : obj[method](arg);
-      tx.oncomplete = ()=>resolve(req.result);
+      tx.oncomplete = ()=>{
+        resolve(req.result);
+        if (method==='add' || method==='delete') window.dispatchEvent(new Event('wordbook-changed'));
+      };
       tx.onabort = ()=>reject(tx.error || req.error);
     });
   }
@@ -3475,7 +3624,7 @@ window.createExampleWordbook = function ({panel, episode, esc, current, stop, en
     const key=normalize(lemma);
     base.textContent=key!==word ? '→ '+lemma : '';
     gloss.textContent=meaning || (words ? '暂无单独释义，可结合整句译文理解。' : '词典暂时无法加载，请稍后重试。');
-    selection={key,lemma,form,meaning,example:card.example,translation:card.translation||'',
+    selection={key,lemma,form,meaning,episodeId:episode.id,example:card.example,translation:card.translation||'',
       origin:episode.series+' '+episode.label, title:episode.title,
       audio:card.audio, dialogue:enhanced(card.audio)};
     place();
@@ -3565,7 +3714,6 @@ window.createExampleWordbook = function ({panel, episode, esc, current, stop, en
   panel.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if (button?.matches('[data-example-word]')) lookup(button);
-    else if (button?.id==='open-wordbook') openBook();
     else dismiss();
   });
   search.addEventListener('input',()=>{renderList();list.scrollTop=0;});
@@ -3600,7 +3748,457 @@ window.createExampleWordbook = function ({panel, episode, esc, current, stop, en
     } catch {notice('未能恢复，请重新打开生词本查看');}
   };
   window.addEventListener('focus',()=>{ if (book.open) refresh(); });
-  return {entry,sentence,dismiss};
+  return {entry,sentence,dismiss,openBook,items:()=>store('getAll')};
+};
+</script>
+<script>
+// Calendar days in the learner's time zone. Only the dates, not the elapsed hours, matter.
+window.reviewPlan = (() => {
+  const intervals = [1,3,7,15,30];
+  const day = (stamp = Date.now()) => {
+    const d = new Date(stamp);
+    return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
+  };
+  const normalize = s=>s.normalize('NFKC').trim().toLowerCase().replace(/[‘’ʼ＇]/g,"'").replace(/\s+/g,' ');
+  const limit = 20;
+
+  // The index carries no audio or transcripts. Only references to the current day's
+  // examples will be resolved to actual lesson payloads.
+  function indexCourses(raw) {
+    const byTerm = new Map(), byEpisode = new Map();
+    for (const [id, entries] of Object.entries(raw)) {
+      const map = new Map();
+      const rows = entries.map(([term,sense],i)=>{
+        const name = normalize(term);
+        if (!byTerm.has(name)) byTerm.set(name,new Map());
+        const senses = byTerm.get(name);
+        if (!senses.has(sense)) senses.set(sense,{
+          key:JSON.stringify([name,sense]), name, sense, examples:[]
+        });
+        const group = senses.get(sense);
+        const ref = {id,i,term};
+        group.examples.push(ref);
+        const row={group,ref};
+        map.set(term,row);
+        return row;
+      });
+      byEpisode.set(id,{rows,map});
+    }
+    return {byTerm,byEpisode};
+  }
+
+  function collect({index, histories, words, skip}) {
+    const pool=new Map();
+    function get(group) {
+      if (!pool.has(group.key)) pool.set(group.key,{...group, studied:[], misses:0, newest:0, legacy:false});
+      return pool.get(group.key);
+    }
+    for (const [id,saved] of histories) {
+      const course=index.byEpisode.get(id);
+      if (!course) continue;
+      for (const [n,count] of Object.entries(saved.missCounts ?? {})) {
+        if (!Number.isInteger(count) || count<=0) continue;
+        const term=saved.cardTerms?.[n];
+        const match=term==null ? course.rows[n] : course.map.get(term);
+        if (!match || skip(match.group.name)) continue;
+        const item=get(match.group);
+        item.studied.push(match.ref);
+        item.misses+=count;
+        const stamp=saved.missedOn?.[JSON.stringify([match.ref.term,count])];
+        if (Number.isFinite(stamp)) item.newest=Math.max(item.newest,stamp);
+        else item.legacy=true;
+      }
+    }
+    for (const word of words) {
+      const name=normalize(word.key);
+      if (skip(name) || skip(normalize(word.form))) continue;
+      const groups=index.byTerm.get(name);
+      // A dictionary word may have a different sense even if the course only teaches one.
+      const group=groups?.get(word.meaning);
+      const item=get(group ?? {key:JSON.stringify([name,'@book']), name, examples:[]});
+      item.word=word;
+      if (word.savedAt) item.newest=Math.max(item.newest,word.savedAt);
+      else item.legacy=true;
+    }
+    return pool;
+  }
+
+  function plan(pool,records,nextEpisode,today=day()) {
+    const done=Array.from(records.values()).filter(r=>r.last===today&&!r.extra).length;
+    const pending=[];
+    let nextDue=Infinity;
+    for (const item of pool.values()) {
+      const previous=records.get(item.key);
+      if (previous?.last===today) continue;
+      const reset=!previous || item.newest>previous.stamp || item.misses>previous.misses;
+      const stage=reset?0:previous.stage;
+      const due=reset ? (item.legacy && !previous ? today : day(item.newest)+1) : previous.due;
+      if (due==null) continue;
+      if (due>today) {nextDue=Math.min(nextDue,due);continue;}
+      const upcoming=item.examples.some(ref=>ref.id===nextEpisode);
+      const priority=Math.min(15,item.misses)*3 + Math.min(6,item.studied.length)*4 +
+        Math.min(8,item.examples.length) + (upcoming?7:0) + (item.word?6:0) +
+        Math.max(0,today-due)*2 + (previous?.stage===0?9:0);
+      pending.push({...item,stage,priority});
+    }
+    pending.sort((a,b)=>b.priority-a.priority || b.newest-a.newest || a.key.localeCompare(b.key));
+    return {today,done,total:Math.min(limit,done+pending.length),pending,nextDue};
+  }
+
+  function grade(item,known,extra=false,stamp=Date.now()) {
+    const stage=known ? Math.min(item.stage+1,intervals.length) : 0;
+    const last=day(stamp);
+    return {key:item.key,stamp,last,stage,extra,misses:item.misses,
+      due:stage<intervals.length ? last+intervals[stage] : null};
+  }
+  return {day,indexCourses,collect,plan,grade};
+})();
+// Keep the current episode, media element, and unsubmitted answers mounted.
+window.createDailyReview = function ({wordbook, lesson, state, esc, ignoredCardKey, pauseForTools, library}) {
+  const plan=window.reviewPlan;
+  const tools=document.querySelector('.daily-tools');
+  const button=document.getElementById('daily-open');
+  const count=document.getElementById('daily-count');
+  tools.insertAdjacentHTML('beforeend',wordbook.entry);
+  tools.hidden=false;
+  document.getElementById('open-wordbook').onclick=()=>{pauseForTools();wordbook.openBook();};
+  const dialog=document.createElement('dialog');
+  dialog.id='daily-review';
+  dialog.setAttribute('aria-labelledby','daily-title');
+  dialog.innerHTML='<div class="daily-bar"><h2 id="daily-title">今日复习</h2><span class="daily-numbers"></span>'+
+    '<button type="button" aria-label="关闭复习" data-daily-action="close" autofocus>'+
+    '<svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'+
+    '<div class="daily-meter"><i></i></div><div class="daily-body"></div>';
+  document.body.append(dialog);
+  const body=dialog.querySelector('.daily-body');
+  const action=(name,text,cls='')=>'<button type="button" class="'+cls+'" data-daily-action="'+name+'">'+text+'</button>';
+  const rows=new Map(library.episodes.map(row=>[row.id,row]));
+  const nextRow=library.episodes.filter(r=>r.show===lesson.episode.seriesId &&
+    (r.season>lesson.episode.season || (r.season===lesson.episode.season && r.number>lesson.episode.number)))
+    .sort((a,b)=>a.season-b.season || a.number-b.number)[0];
+  let dbPromise;
+  function database() {
+    return dbPromise ??= new Promise((resolve,reject)=>{
+      const req=indexedDB.open('english-listen.daily-review',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('schedule',{keyPath:'key'});
+      req.onerror=()=>reject(req.error);
+      req.onsuccess=()=>{
+        const db=req.result;
+        db.onversionchange=()=>db.close();
+        db.onclose=()=>{dbPromise=null;};
+        resolve(db);
+      };
+    }).catch(err=>{dbPromise=null;throw err;});
+  }
+  async function schedule(update) {
+    const db=await database();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction('schedule',update?'readwrite':'readonly');
+      const records=tx.objectStore('schedule');
+      const req=update ? records.get(update.key) : records.getAll();
+      let applied=false;
+      if (update) req.onsuccess=()=>{
+        if (req.result?.last===update.last) return;
+        records.put(update);
+        applied=true;
+      };
+      tx.onabort=()=>reject(tx.error);
+      tx.oncomplete=()=>resolve(update ? applied : new Map(req.result.map(r=>[r.key,r])));
+    });
+  }
+
+  async function read(url) {
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),12000);
+    try {
+      const response=await fetch(url,{cache:'force-cache',signal:controller.signal});
+      if (!response.ok) throw Error('Missing lesson asset');
+      return await response.text();
+    } finally {clearTimeout(timeout);}
+  }
+  let indexPromise;
+  function loadIndex() {
+    return indexPromise ??= read(tools.dataset.index).then(raw=>plan.indexCourses(JSON.parse(raw)))
+      .catch(err=>{indexPromise=null;throw err;});
+  }
+  const cache=new Map();
+  function getLesson(id) {
+    if (id===lesson.episode.id) return Promise.resolve(lesson);
+    if (!cache.has(id)) {
+      if (cache.size>=8) cache.delete(cache.keys().next().value);
+      // Read JSON without executing a second episode or replacing window.episodePayload.
+      const request=read(rows.get(id).dataHref).then(text=>{
+        const match=/^window\.episodePayload=([\s\S]+);\s*$/.exec(text);
+        const data=match && JSON.parse(match[1]).lesson;
+        if (data?.episode?.id!==id) throw Error('Mismatched episode');
+        return {episode:data.episode,cards:data.cards,dialogueAudioRoot:data.dialogueAudioRoot,dialogueAudio:data.dialogueAudio};
+      }).catch(err=>{cache.delete(id);throw err;});
+      cache.set(id,request);
+    }
+    return cache.get(id);
+  }
+  function sources(item) {
+    const home=item.studied[0];
+    const primary=home ?? (item.word && 'book');
+    if (item.stage<2) return [primary];
+    const other=item.examples.filter(r=>r.id!==(home?.id ?? item.word?.episodeId));
+    return other.length ? [other[(item.stage-2)%other.length],primary] : [primary];
+  }
+  async function loadCard(item) {
+    const candidates=sources(item);
+    for (const source of candidates) {
+      if (source==='book') {
+        const w=item.word;
+        return {term:w.form,meaning:w.meaning,example:w.example,translation:w.translation,
+          audio:w.audio,dialogue:w.dialogue,origin:w.origin,tip:w.key!==w.form.toLowerCase()?w.lemma:''};
+      }
+      try {
+        const data=await getLesson(source.id);
+        const card=data.cards[source.i];
+        if (card?.term!==source.term) continue;
+        const dialogue=data.dialogueAudio?.[card.audio] ??
+          (data.dialogueAudioRoot && data.dialogueAudioRoot+card.audio.split('/').pop());
+        if (source!==candidates.at(-1) && item.word?.example===card.example) continue;
+        return {...card,dialogue,origin:data.episode.series+' · '+data.episode.label};
+      } catch { /* Try the learner's original example when an alternative is unavailable. */ }
+    }
+    throw Error('No matching example');
+  }
+
+  function histories() {
+    const list=[];
+    for (const [key,row] of rows) {
+      let saved;
+      if (key===lesson.episode.id) saved=state;
+      else {
+        try {
+          const raw=localStorage.getItem(row.progressKey);
+          if (!raw || !raw.includes('"missCounts"')) continue;
+          saved=JSON.parse(raw);
+        } catch {continue;}
+      }
+      if (saved?.missCounts && Object.keys(saved.missCounts).length) list.push([key,saved]);
+    }
+    return list;
+  }
+  let report,refreshId=0,debounce,session=0,queue=[],current,card,extra=false;
+  let saving=false,mode='',bonusTotal=0;
+  function counters() {
+    const {total,done}=report;
+    button.toggleAttribute('data-complete',done>0 && done>=total);
+    count.textContent=total && done<total ? done+'/'+total : '';
+    button.setAttribute('aria-label', done && done>=total?'今日复习已完成':'今日复习 '+count.textContent);
+    const n=extra?bonusTotal-queue.length:done;
+    const goal=extra?bonusTotal:total;
+    dialog.querySelector('#daily-title').textContent=extra?'加练':'今日复习';
+    dialog.querySelector('.daily-numbers').textContent=goal?n+' / '+goal:'';
+    dialog.querySelector('.daily-meter i').style.width=(goal?100*n/goal:0)+'%';
+  }
+  async function refresh() {
+    const id=++refreshId;
+    const old=histories();
+    const [words,records]=await Promise.all([wordbook.items(),schedule()]);
+    const index=old.length || words.length ? await loadIndex() : null;
+    if (id!==refreshId) return false;
+    const skip=term=>localStorage.getItem(ignoredCardKey(term))==='1';
+    const pool=plan.collect({index,histories:old,words,skip});
+    report=plan.plan(pool,records,nextRow?.id);
+    counters();
+    return true;
+  }
+  function invalidate() {
+    clearTimeout(debounce);
+    debounce=setTimeout(()=>{
+      if (!dialog.open && !document.hidden) refresh().catch(()=>{count.textContent='';});
+    },350);
+  }
+  window.addEventListener('focus',invalidate);
+  window.addEventListener('pageshow',invalidate);
+  window.addEventListener('wordbook-changed',invalidate);
+  window.addEventListener('storage',e=>{
+    if (e.key?.startsWith('english-listen.') || e.key?.startsWith('office.')) invalidate();
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if (document.hidden) stopAudio();
+    else invalidate();
+  });
+  function nextDay() {
+    const tomorrow=new Date();
+    tomorrow.setHours(24,0,1,0);
+    setTimeout(()=>{invalidate();nextDay();},Math.max(1000,tomorrow-Date.now()));
+  }
+  nextDay();
+  invalidate();
+
+  const audio=new Audio();
+  const speaker='<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14"/></svg>';
+  let audioTurn=0;
+  function stopAudio() {audioTurn++;audio.pause();}
+  function play(sentence) {
+    stopAudio();
+    const turn=audioTurn;
+    const plain=sentence?card.audio:card.wordAudio;
+    const note=body.querySelector('.daily-notice');
+    note.textContent='';
+    async function start(url) {
+      try {
+        if (!url) throw Error();
+        if (audio.getAttribute('src')!==url || audio.error) audio.src=url;
+        else audio.currentTime=0;
+        await audio.play();
+      } catch (err) {
+        if (turn!==audioTurn || !dialog.open) return;
+        if (url!==plain && err.name!=='NotAllowedError') return start(plain);
+        note.textContent=err.name==='NotAllowedError'?'点喇叭播放原声':'暂时无法播放，点喇叭重试';
+        if (mode==='question' && current.stage && err.name!=='NotAllowedError') {
+          body.querySelector('.daily-listen').innerHTML='<span lang="en">'+esc(card.example)+'</span>'+speaker;
+        }
+      }
+    }
+    start(sentence && state.dialogueEnabled && card.dialogue ? card.dialogue:plain);
+  }
+  function contents(markup) {
+    body.innerHTML=markup;
+    dialog.scrollTop=0;
+    body.scrollTop=0;
+  }
+  function showQuestion(revealed=false) {
+    const term='<strong lang="en" class="daily-term">'+esc(card.term)+'</strong>';
+    const head=card.wordAudio ? action('word',term+speaker,'daily-head') : term;
+    const ipa=card.ipa?'<span lang="en" class="daily-ipa">'+esc(card.ipa)+'</span>':'';
+    const question=current.stage ? action('sentence',speaker+'<span>听原句，想一想意思</span>','daily-listen') :
+      head+ipa+(card.wordAudio?'':action('sentence',speaker+'原句','daily-listen'));
+    const detail=head+ipa+'<p class="daily-meaning">'+esc(card.meaning)+'</p>'+
+      (card.tip?'<p class="daily-tip">'+esc(card.tip)+'</p>':'')+
+      action('sentence',speaker+'<span lang="en">'+esc(card.example)+'</span>','daily-example')+
+      '<p class="daily-translation">'+esc(card.translation)+'</p>';
+    const buttons=revealed ? action('next','接着学','only primary') :
+      action('miss','不认识','danger')+action('known','认识','primary');
+    contents('<div class="daily-face'+(revealed?' is-answer':'')+'"><div class="daily-origin">'+
+      esc(card.origin)+'</div><div class="daily-prompt">'+(revealed?detail:question)+'</div>'+
+      '<p role="status" class="daily-notice"></p></div><div class="wide-buttons">'+buttons+'</div>');
+    mode=revealed?'answer':'question';
+    if (revealed || current.stage || !card.wordAudio) {
+      if (state.autoExampleEnabled) play(true);
+    } else if (state.autoWordEnabled) play(false);
+  }
+  function finish(celebrate=false) {
+    mode='end';
+    const more=!extra && report.pending.length>0;
+    const empty=!extra && report.done===0;
+    const diff=report.nextDue-report.today;
+    const hint=Number.isFinite(diff) ? (diff===1?'明天':diff+' 天后')+'再来复习' :
+      '点过「不认识」的词和收藏的生词，次日起在这里复习。';
+    const title=empty?'今天没有到期的词':extra?'加练完成':'今日复习完成';
+    const number=extra?bonusTotal:report.done;
+    contents('<div class="'+(empty?'daily-empty':'daily-done')+'" role="status">'+
+      (empty?'':'<span class="daily-medal'+(celebrate?' pop':'')+'" aria-hidden="true">✓</span>')+
+      '<h3>'+title+'</h3><p>'+(empty?hint:'今天已复习 '+(extra?report.done+bonusTotal:number)+' 个词')+'</p></div>'+
+      '<div class="wide-buttons">'+(more?action('more','再练 '+Math.min(report.pending.length,10)+' 个'):'')+
+      action('return','回到原处',more?'primary':'only primary')+'</div>');
+    if (celebrate && !empty && !extra) window.celebrateLesson('daily');
+  }
+  function failure(note,retry='reload') {
+    mode='error';
+    contents('<div class="daily-empty" role="alert"><p>'+note+'</p>'+action(retry,'重试')+'</div>');
+  }
+  async function advance(celebrate=false) {
+    stopAudio();
+    const id=++session;
+    if (!queue.length) return finish(celebrate);
+    mode='loading';
+    current=queue[0];
+    const slow=setTimeout(()=>{
+      if (id===session) contents('<p class="daily-loading" role="status">正在准备例句…</p>');
+    },150);
+    try {
+      const result=await loadCard(current);
+      if (!dialog.open || id!==session) return;
+      card=result;
+      showQuestion();
+      if (queue.length>1 && !navigator.connection?.saveData) {
+        loadCard(queue[1]).catch(()=>{});
+      }
+    } catch {
+      if (id===session) failure('这条例句暂时没有载入，进度已保留。','retry');
+    } finally {clearTimeout(slow);}
+  }
+  async function begin() {
+    clearTimeout(debounce);
+    const id=++session;
+    mode='loading';extra=false;
+    stopAudio();
+    if (!dialog.open) {
+      pauseForTools();
+      dialog.showModal();
+    }
+    contents('<p class="daily-loading" role="status">正在准备今日复习…</p>');
+    try {
+      if (!await refresh() || id!==session || !dialog.open) return;
+      queue=report.pending.splice(0,report.total-report.done);
+      advance();
+    } catch {
+      if (id===session) failure('未能读取复习记录，请检查网络或浏览器存储设置。');
+    }
+  }
+  async function rate(known) {
+    if (mode!=='question' || saving) return;
+    if (report.today!==plan.day()) return begin();
+    const id=session;
+    saving=true;
+    stopAudio();
+    try {
+      const record=plan.grade(current,known,extra);
+      const committed=await schedule(record);
+      if (id!==session || !dialog.open) return;
+      if (!committed) return begin();
+      queue.shift();
+      if (!extra) report.done++;
+      counters();
+      if (!known) showQuestion(true);
+      else advance(true);
+    } catch {
+      if (id===session) failure('复习记录未能保存。请检查浏览器存储空间。');
+    } finally {saving=false;}
+  }
+  button.addEventListener('click',begin);
+  dialog.addEventListener('click',e=>{
+    if (e.target===dialog) {
+      const r=dialog.getBoundingClientRect();
+      if (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) dialog.close();
+      return;
+    }
+    const cmd=e.target.closest('button')?.dataset.dailyAction;
+    if (cmd==='close'||cmd==='return') {dialog.close();return;}
+    if (saving || mode==='loading') return;
+    switch (cmd) {
+      case 'miss': rate(false);break;
+      case 'known': rate(true);break;
+      case 'next': advance(true);break;
+      case 'sentence': play(true);break;
+      case 'word': play(false);break;
+      case 'retry': advance();break;
+      case 'reload': begin();break;
+      case 'more':
+        window.stopReviewCelebration();
+        extra=true;
+        queue=report.pending.splice(0,10);
+        bonusTotal=queue.length;
+        counters();
+        advance();
+        break;
+    }
+  });
+  dialog.addEventListener('close',()=>{
+    session++;mode='';
+    stopAudio();
+    window.stopReviewCelebration();
+    body.replaceChildren();
+    if (extra || saving) invalidate();
+    extra=false;
+  });
+  window.addEventListener('pagehide',()=>{if (dialog.open) dialog.close();});
+  return {invalidate};
 };
 </script>
 <script>
@@ -3873,7 +4471,7 @@ function createVideoRecap({panel, lesson, state, save, onResolve, onDismiss, onU
   });
   document.addEventListener('keydown',event=>{
     if(!active() || !selected || event.isComposing || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
-      event.target.closest?.('a,input,textarea,select,[contenteditable],.episode-picker')) return;
+      event.target.closest?.('dialog,a,input,textarea,select,[contenteditable],.episode-picker')) return;
     const cmd = event.code==='Space' ? 'replay' : event.key==='1' ? (revealed?'defer':'miss') :
       event.key==='2' ? (revealed?'retry':'pass') : '';
     if (cmd==='defer' && state.watchMissed.length===1) return act('retry');
@@ -3885,7 +4483,17 @@ function createVideoRecap({panel, lesson, state, save, onResolve, onDismiss, onU
   document.addEventListener('episode-library-open',leave);
   document.addEventListener('visibilitychange',()=>{ if(document.hidden && video){ stop();get('.film-play').hidden=false; } });
   window.addEventListener('pagehide',leave);
-  return {enter,leave};
+  return {enter,leave,pauseForTools() {
+    if (!video || !clip) return;
+    clearTimeout(timer);
+    clearTimeout(retry);
+    cancelAnimationFrame(frame);
+    video.pause();
+    const button=get('.film-play');
+    button.hidden=false;
+    button.setAttribute('aria-label','继续播放');
+    button.dataset.film='resume';
+  }};
 }
 function startLessonPage() {
 'use strict';
@@ -4122,6 +4730,7 @@ function load() {
     base.recapRetries = readMissCounts(saved.recapRetries, base.watchMissed);
     if (base.watchMissed.includes(saved.recapFocus)) base.recapFocus=saved.recapFocus;
     base.missCounts = readMissCounts(saved.missCounts);
+    if (saved.missedOn && typeof saved.missedOn==='object') base.missedOn = saved.missedOn;
     removeIgnoredProgress(base);
     base.answersOpen = !base.queue.length || (!hasNewCards && saved.answersOpen === true);
     base.cardUndo = readCardHistory(saved.cardUndo);
@@ -4653,15 +5262,14 @@ function renderCards(keepScroll = false) {
   updateAudioBar();
   const completed = [...state.known, ...ignoredCards];
   const area = $('cards-content'), card = activeCard();
-  const book = wordbook?.entry ?? '';
   const prefix = '<div class="row between cards-episode-count"><p class="quiet">本集已完成 '+completed.length+' / '+allCards.length+'</p>'+
-    '<div class="row book-and-count"><p class="quiet">剩余 '+state.queue.length+'</p>'+book+'</div></div>'+
+    '<p class="quiet">剩余 '+state.queue.length+'</p></div>'+
     practiceProgress('cards',completed,allCards.length);
   const answerCard = answerDetailCard();
   if (answerCard) {
     if (state.tab === 'cards') warmPracticeCard(answerCard, true);
     presentPractice(area, '<div class="row between answer-detail-toolbar"><button type="button" class="subtle" id="answer-back" '+
-      'data-action="back-to-answers">‹ 回到词卡答案</button>'+book+'</div>'+renderCardFace(answerCard, {revealed:true}), keepScroll);
+      'data-action="back-to-answers">‹ 回到词卡答案</button></div>'+renderCardFace(answerCard, {revealed:true}), keepScroll);
     return;
   }
   if (partAnswersOpen() || !card) {
@@ -4700,6 +5308,7 @@ function undoCard() {
   const prior = state.cardUndo.pop();
   if (!prior) return;
   Object.assign(state, removeIgnoredProgress(prior));
+  daily?.invalidate();
   if (state.queue.length) reopenSection('cards');
   stopVoice();
   save();
@@ -4718,6 +5327,13 @@ function previousCardPage() {
   checkpoint?.focus({preventScroll:true});
 }
 
+function rememberMiss(id) {
+  const count = state.missCounts[id] = (state.missCounts[id] ?? 0) + 1;
+  // Match the exact count so undoing a tap restores the previous due date as well.
+  (state.missedOn ??= {})[JSON.stringify([cardTerms[id],count])] = Date.now();
+  daily?.invalidate();
+}
+
 function markCard(isKnown) {
   const id = partCardQueue()[0];
   if (partAnswersOpen() || partReviewing() !== null || id === undefined) return;
@@ -4727,7 +5343,7 @@ function markCard(isKnown) {
     state.known.push(id);
     if (!state.queue.length) state.answersOpen = true;
   } else {
-    state.missCounts[id] = (state.missCounts[id] ?? 0) + 1;
+    rememberMiss(id);
     reinsertLater(state.queue, id, activeSegment().cardIds);
     state.reviewing = id;
   }
@@ -4745,6 +5361,7 @@ function markCard(isKnown) {
 function hideIgnoredCard(id) {
   const displayed = answerDetailCard() ?? activeCard();
   ignoredCards.add(id);
+  daily?.invalidate();
   removeIgnoredProgress(state);
   if (viewedAnswer === id) viewedAnswer = null;
   if (allCards.length && !state.queue.length) finishSection('cards', {celebrate:state.tab === 'cards'});
@@ -4773,7 +5390,7 @@ function reclassifyCard(id) {
   if (!partAnswersOpen() || !activeSegment().cardIds.includes(id) || !state.known.includes(id)) return;
   rememberCardAction();
   state.known.splice(state.known.indexOf(id), 1);
-  state.missCounts[id] = (state.missCounts[id] ?? 0) + 1;
+  rememberMiss(id);
   state.answersOpen = true;
   reinsertLater(state.queue, id, activeSegment().cardIds);
   reopenSection('cards');
@@ -5161,7 +5778,7 @@ $('panel-listen').addEventListener('submit', event => {
 });
 
 document.addEventListener('keydown', event => {
-  if (state.tab !== 'listen' || event.key !== 'Enter' || event.repeat || event.isComposing ||
+  if (event.target.closest?.('dialog') || state.tab !== 'listen' || event.key !== 'Enter' || event.repeat || event.isComposing ||
       event.ctrlKey || event.metaKey || event.altKey || !partFeedback() ||
       event.target.closest?.('button, a, input, textarea, [contenteditable]')) return;
   event.preventDefault();
@@ -5293,6 +5910,22 @@ window.addEventListener('resize',()=>{
 });
 window.addEventListener('pagehide', event => { if (!event.persisted) disposeVideo?.(); });
 window.updateLessonCelebrationButton();
+function pauseForTools() {
+  wordbook.dismiss();
+  stopVoice();
+  if (state.tab === 'watch') watchStudy.pauseForTools();
+  if (state.tab === 'recap') filmRecap.pauseForTools();
+}
+const daily = wordbook && document.querySelector('.daily-tools')?.dataset.index
+  ? window.createDailyReview({
+      wordbook, lesson, state, esc, ignoredCardKey, pauseForTools,
+      library:JSON.parse($('episode-library').textContent)
+    })
+  : null;
+if (daily) {
+  const test = document.querySelector('.celebration-test');
+  if (test) document.querySelector('main').append(test);
+}
 renderTab();
 const shortLandscape = window.matchMedia('(min-width: 480px) and (max-height: 500px) and (orientation: landscape)');
 function alignLandscapePractice() {
@@ -5357,7 +5990,7 @@ document.addEventListener('episode-library-open', () => {
   const titleText = document.createRange();
   let previousTitleWidth = -1;
   function fitTitle(force = false) {
-    const available = titleCopy.clientWidth;
+    const available = titleCopy.clientWidth || titleLine.clientWidth;
     if (!available || (!force && available === previousTitleWidth)) return;
     previousTitleWidth = available;
     heading.style.removeProperty('font-size');
@@ -5367,7 +6000,9 @@ document.addEventListener('episode-library-open', () => {
     const naturalSize = parseFloat(getComputedStyle(heading).fontSize);
     heading.style.fontSize = Math.max(12, Math.floor(naturalSize * (available - 2) / naturalWidth)) + 'px';
   }
-  new ResizeObserver(() => fitTitle()).observe(titleCopy);
+  const titleObserver = new ResizeObserver(() => fitTitle());
+  titleObserver.observe(titleCopy);
+  titleObserver.observe(titleLine);
   document.fonts?.ready.then(() => fitTitle(true));
 
   let selectedShow = current.show;
@@ -5581,7 +6216,7 @@ document.addEventListener('episode-library-open', () => {
     episodeInfo.textContent = viewing ? `${show.title} · ${label}` : '';
     status.hidden = viewing || !inSeason.size;
     status.textContent = viewing ? '' : selectedEpisode ? '本集练习待制作。' : '请选择一集。';
-    if (tools) tools.hidden = !viewing;
+    if (tools) tools.hidden = !viewing && !tools.querySelector('.daily-tools:not([hidden])');
     main.classList.toggle('library-empty', !viewing);
     fitTitle(true);
     if (openingLibrary) document.dispatchEvent(new Event('episode-library-open'));
