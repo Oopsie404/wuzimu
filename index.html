@@ -1204,6 +1204,119 @@ main.site-loading .header-tools {
   color:#fff8f2;font-size:14px;box-shadow:0 3px 16px #0003;
 }
 .bc-film .bc-screen[data-player-fullscreen] .media-retry {margin-top:env(safe-area-inset-top)}
+/* Inline word targets keep the typography of the sentence. The only audio target is its speaker. */
+#open-wordbook, #wordbook button, [data-lookup] button, .line-speaker { -webkit-tap-highlight-color: transparent; }
+#open-wordbook {
+  display:inline-flex; align-items:center; gap:4px;
+  min-height:30px; margin-block:-4px; padding:3px 4px;
+  border:0; color:var(--iris); background:transparent; font-size:13px;
+}
+#open-wordbook svg { width:16px; height:16px; }
+#open-wordbook:hover { background:var(--surface); }
+.book-and-count { gap:12px; }
+@media (max-width:375px) {
+  .cards-episode-count, .book-and-count { gap:4px; }
+  .cards-episode-count .quiet, #open-wordbook { font-size:12px; }
+}
+.study-card .sentence [data-example-word] {
+  appearance:none; padding:0; min-height:0; min-width:0; max-width:100%;
+  background:transparent; border:0; border-radius:.14em;
+  font:inherit; letter-spacing:inherit; line-height:inherit; vertical-align:baseline;
+  color:inherit; text-align:inherit; overflow-wrap:anywhere;
+  -webkit-tap-highlight-color:transparent;
+}
+@media (hover:hover) {
+  .study-card .sentence [data-example-word]:hover {
+    color:var(--header-gold,#f0c8aa); text-decoration:underline;
+    text-decoration-thickness:1px; text-underline-offset:4px;
+  }
+}
+.study-card .sentence [data-example-word]:is(:active,[aria-expanded=true]) {
+  background:#f0c8aa; color:#2d273e; box-shadow:0 0 0 2px #f0c8aa; text-decoration:none;
+}
+.study-card .sentence .line-speaker {
+  display:inline-flex; justify-content:center; align-items:center; vertical-align:middle;
+  padding:0; margin:-.17em .28em 0 0; border-radius:50%; min-height:0;
+  width:clamp(32px,1.22em,38px); height:clamp(32px,1.22em,38px);
+  color:#f0c8aa; background:#f0c8aa17; border:1px solid #f0c8aa4d;
+  font:inherit; touch-action:manipulation;
+}
+.study-card .sentence .line-speaker:hover { background:#f0c8aa2d; }
+.study-card .sentence .line-speaker:active { background:#f0c8aa; color:#2d273e; }
+.wb-heading {display:flex; gap:9px; align-items:center; flex-wrap:wrap; overflow-wrap:anywhere;}
+.wb-heading strong {font:600 26px/1.17 var(--serif); min-width:0;}
+.wb-heading small {font:italic 18px/1.28 var(--serif); color:var(--muted);}
+.wb-heading button {
+  display:inline-flex; align-items:center; justify-content:center; margin-left:auto; min-width:34px;
+  min-height:34px; padding:4px; font-size:13px; border:0; border-radius:8px; color:var(--muted);
+  font-weight:500; background:transparent;
+}
+.wb-heading button:hover {background:var(--surface); color:var(--ink);}
+.wb-gloss {font-size:16px; line-height:1.55; margin:5px 0 0; overflow-wrap:anywhere;}
+[data-lookup] {
+  position:fixed; z-index:5000; width:300px; padding:12px 15px 15px;
+  background:var(--paper); border:1px solid #dfd5e8; border-radius:16px;
+  box-shadow:0 5px 14px #140d261a,0 14px 50px #140d2640;
+  overflow:auto; overscroll-behavior:contain;
+}
+[data-lookup] .wb-heading {padding-right:29px; gap:3px 9px; min-height:32px;}
+[data-lookup] .wb-x {position:absolute; top:10px; right:8px;}
+#save-word {
+  width:100%; margin-top:12px; padding:6px; font-size:14px; min-height:38px;
+  border:0; background:var(--iris); color:white;
+}
+#save-word:hover:not(:disabled) {background:#61487b;}
+#save-word.wb-saved {background:var(--surface); color:var(--iris); opacity:1;}
+html:has(#wordbook[open]) {overflow:hidden;}
+#wordbook {
+  width:min(625px,calc(100vw - 24px)); max-width:100%;
+  max-height:86vh; max-height:calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin:auto; padding:0; border:0; border-radius:20px; color:var(--ink);
+  background:var(--paper); box-shadow:0 18px 64px #100d2055; overscroll-behavior:contain;
+}
+#wordbook[open] {display:flex; flex-direction:column;}
+#wordbook::backdrop {background:#17112380;}
+.wb-top {padding:14px 20px 16px; background:#2d273e; color:#f0c8aa;}
+.wb-top .wb-heading {flex-wrap:nowrap;}
+.wb-top h2 {margin:0; font-size:19px; color:#fff8ec;}
+.wb-top .wb-x {color:#fff8ec; margin-right:-5px;}
+.wb-top .wb-x:hover {background:#ffffff1f; color:white;}
+#book-size {font-size:13px;}
+.wb-top input {
+  display:block; background:#ffffff13; color:white; border-color:#ffffff30; padding:6px 12px;
+  border-radius:10px; margin-top:9px; font-size:16px; width:100%; min-height:38px; color-scheme:dark;
+}
+.wb-top input::placeholder {color:#e4dcebba;}
+.wb-top :is(input,button):focus-visible {outline-color:#f0c8aa;}
+#wordbook-list {padding:0 21px; overflow-y:auto; overscroll-behavior:contain;}
+#wordbook-list article {padding:15px 0 18px;}
+#wordbook-list article+article {border-top:1px solid #e4daed;}
+#wordbook-list .wb-heading {position:relative; min-height:34px; padding-right:45px; gap:2px 8px;}
+#wordbook-list [data-remove-word] {position:absolute; right:0; top:0;}
+#wordbook-list .wb-heading strong {color:var(--iris);}
+#wordbook-list .wb-gloss {margin:0 0 7px; font-size:15px;}
+#wordbook-list [data-replay-word] {
+  display:flex; align-items:flex-start; gap:7px; text-align:left; padding:4px 0;
+  width:100%; font:20px/1.35 var(--serif); background:transparent; border:0;
+  min-height:34px; overflow-wrap:anywhere;
+}
+#wordbook-list [data-replay-word]:hover {color:var(--iris);}
+#wordbook-list [data-replay-word] svg {flex:none; margin-top:3px; color:var(--iris);}
+#wordbook-list mark {border-radius:3px; color:#3d264b; background:#f6ddc9;}
+.wb-translation {font-size:14px; color:var(--muted); margin:1px 0 7px; padding-left:27px;}
+.wb-source {display:block; padding-left:27px; color:var(--muted); font-size:12px;}
+.wb-foot {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  font-size:13px; padding:4px 21px; min-height:43px; border-top:1px solid var(--line);
+  color:var(--muted); background:#f8f5fa;
+}
+.wb-foot button {min-height:32px; font-size:14px; padding:3px 10px; color:var(--iris); border:0;}
+.wb-empty {padding:32px 0; text-align:center; font-size:14px; color:var(--muted); margin:0;}
+@media (max-height:450px) {
+  .wb-top {padding-block:6px 10px;}
+  .wb-top input {margin-top:3px;}
+  #wordbook-list article {padding-block:10px;}
+}
 </style>
 </head>
 <body>
@@ -1223,7 +1336,7 @@ main.site-loading .header-tools {
     <button type="button" role="tab" id="tab-watch" data-tab="watch" aria-controls="panel-watch">看剧</button>
     <button type="button" role="tab" id="tab-recap" data-tab="recap" aria-controls="panel-recap">复盘</button>
   </nav>
-  <section role="tabpanel" id="panel-cards" aria-labelledby="tab-cards">
+  <section role="tabpanel" id="panel-cards" aria-labelledby="tab-cards" data-dictionary="./example-dictionary.json?v=19b5bbe3eec8">
     <div class="sound-tools">
       <button type="button" class="primary" id="sound-start" data-action="start-audio">开始有声练习</button>
       <button type="button" class="subtle audio-switch" id="sound-toggle" data-action="toggle-word-audio">词头自动播放开</button>
@@ -3203,6 +3316,294 @@ function listenBlankIndexes(item, exercise) {
 })();
 </script>
 <script>
+// A single episode is active per page. Saved examples are shared by all episodes on this origin.
+'use strict';
+window.createExampleWordbook = function ({panel, episode, esc, current, stop, enhanced, replay}) {
+  const normalize = s => s.toLowerCase().replace(/[‘’ʼ＇]/g, "'");
+  const token = /[A-Za-z0-9À-ÖØ-öø-ÿ]+(?:['‘’ʼ＇-][A-Za-z0-9À-ÖØ-öø-ÿ]+)*/g;
+  const svg = path => '<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="'+path+'"/></svg>';
+  const speaker = svg('M3 9h4l5-4v14l-5-4H3z M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14');
+  const bookmark = svg('M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z');
+  const cross = svg('M6 6l12 12M18 6 6 18');
+  const entry = '<button type="button" id="open-wordbook" aria-haspopup="dialog" aria-controls="wordbook">'+bookmark+'生词本</button>';
+  let dictionary;
+  function loadWords() {
+    if (!dictionary) {
+      const controller = new AbortController();
+      const timer = setTimeout(()=>controller.abort(), 9000);
+      dictionary = fetch(panel.dataset.dictionary,{signal:controller.signal, cache:'force-cache'})
+        .then(response=>{ if (!response.ok) throw Error(); return response.json(); })
+        .then(data=>{ if (!data?.words) throw Error(); return data.words; })
+        .catch(()=>{ dictionary = null; return null; })
+        .finally(()=>clearTimeout(timer));
+    }
+    return dictionary;
+  }
+
+  function wordMarkup(text, format) {
+    let result = '', pos = 0;
+    for (const match of text.matchAll(token)) {
+      const word = match[0];
+      result += esc(text.slice(pos,match.index));
+      result += /^[0-9]+$/.test(word) ? esc(word) : format(word);
+      pos = match.index + word.length;
+    }
+    return result + esc(text.slice(pos));
+  }
+  function sentence(text) {
+    // Warm once on the first reveal. The card and its audio never wait on a lookup.
+    if (!navigator.connection?.saveData) loadWords();
+    return '<button type="button" data-action="play-card" class="line-speaker" aria-label="播放例句原声" title="播放例句原声">'+speaker+'</button>' +
+      wordMarkup(text, word=>'<button type="button" data-example-word="'+esc(word)+'" aria-haspopup="dialog" aria-expanded="false" title="点词查义">'+esc(word)+'</button>');
+  }
+
+  // Use a store separate from lesson progress. An atomic add prevents double clicks
+  // or another episode open in a second tab from overwriting the original example.
+  let db;
+  function database() {
+    if (!db) db = new Promise((resolve,reject)=>{
+      const req = indexedDB.open('english-listen.wordbook',1);
+      req.onupgradeneeded = ()=>req.result.createObjectStore('words',{keyPath:'key'});
+      req.onerror = ()=>reject(req.error);
+      req.onsuccess = ()=>{
+        const conn=req.result;
+        conn.onversionchange = ()=>{conn.close(); db=null;};
+        conn.onclose = ()=>{db=null;};
+        resolve(conn);
+      };
+    }).catch(err=>{db=null;throw err;});
+    return db;
+  }
+  async function store(method, arg) {
+    const conn = await database();
+    return new Promise((resolve,reject)=>{
+      const tx = conn.transaction('words', ['get','getAll'].includes(method)?'readonly':'readwrite');
+      const obj = tx.objectStore('words');
+      const req = method === 'getAll' ? obj.getAll() : obj[method](arg);
+      tx.oncomplete = ()=>resolve(req.result);
+      tx.onabort = ()=>reject(tx.error || req.error);
+    });
+  }
+
+  const popup = document.createElement('div');
+  popup.hidden = true;
+  popup.dataset.lookup = '';
+  popup.setAttribute('role','dialog');
+  popup.setAttribute('aria-label','例句查词');
+  popup.innerHTML = '<div class="wb-heading"><strong lang="en"></strong><small lang="en"></small>'+
+    '<button type="button" class="wb-x" aria-label="关闭释义">'+cross+'</button></div>'+
+    '<p class="wb-gloss" aria-live="polite"></p><button id="save-word" type="button"></button>';
+  const headline = popup.querySelector('strong');
+  const base = popup.querySelector('small');
+  const gloss = popup.querySelector('.wb-gloss');
+  const save = popup.querySelector('#save-word');
+  const book = document.createElement('dialog');
+  book.id = 'wordbook';
+  book.setAttribute('aria-labelledby','book-name');
+  book.innerHTML = '<div class="wb-top"><div class="wb-heading">'+bookmark+'<h2 id="book-name">生词本</h2>'+
+    '<span id="book-size"></span><button type="button" class="wb-x" aria-label="关闭生词本" autofocus>'+cross+'</button></div>'+
+    '<input type="search" placeholder="搜索生词、释义或剧集" aria-label="搜索生词" hidden></div>'+
+    '<div id="wordbook-list"></div><div class="wb-foot"><span role="status"></span>'+
+    '<button type="button" data-undo-remove hidden>撤销</button></div>';
+  document.body.append(popup,book);
+  let anchor = null, selection = null, frame = 0;
+  function dismiss(refocus=false) {
+    if (!anchor) return;
+    anchor.setAttribute('aria-expanded','false');
+    if (refocus === true && anchor.isConnected) anchor.focus({preventScroll:true});
+    anchor = selection = null;
+    popup.hidden = true;
+  }
+  function place() {
+    if (!anchor) return;
+    if (!anchor.isConnected || !anchor.getClientRects().length) return dismiss();
+    const bounds = anchor.getBoundingClientRect();
+    const view = window.visualViewport;
+    const left = (view?.offsetLeft ?? 0)+10, top=(view?.offsetTop ?? 0)+10;
+    const width = (view?.width ?? innerWidth)-20, height=(view?.height ?? innerHeight)-20;
+    if (bounds.bottom < top || bounds.top > top+height) return dismiss();
+    popup.style.maxWidth=width+'px';
+    popup.style.maxHeight=height+'px';
+    const center = bounds.left+bounds.width/2;
+    // Keep the surrounding context and speaker accessible whenever there is room.
+    const line = anchor.closest('.sentence').getBoundingClientRect();
+    const above = line.top - popup.offsetHeight - 9;
+    const bottomLimit = top+height-popup.offsetHeight;
+    const y = above >= top ? above : line.bottom+9 <= bottomLimit ? line.bottom+9 :
+      bounds.top-9-popup.offsetHeight >= top ? bounds.top-9-popup.offsetHeight : bounds.bottom+9;
+    popup.style.left = Math.max(left,Math.min(left+width-popup.offsetWidth,center-popup.offsetWidth/2))+'px';
+    popup.style.top = Math.max(top,Math.min(bottomLimit,y))+'px';
+  }
+  function move() {
+    if (!anchor || frame) return;
+    frame = requestAnimationFrame(()=>{frame=0;place();});
+  }
+  function saveLabel(label,disabled=true) {
+    save.disabled=disabled;
+    save.textContent=label;
+    save.classList.toggle('wb-saved',label==='已加入生词本');
+  }
+  function findMeaning(word, words, card) {
+    let found = words && Object.hasOwn(words,word) ? words[word] : null;
+    if (word === normalize(card.term) || (found && normalize(found[0]) === normalize(card.term))) {
+      return [found?.[0] ?? word,card.meaning];
+    }
+    if (!found && words && word.includes('-')) {
+      const senses = word.split('-').map(t=>Object.hasOwn(words,t)?words[t][1]:'');
+      if (senses.every(Boolean)) found=[word, senses.join(' / ')];
+    }
+    return found;
+  }
+  async function lookup(button) {
+    if (button===anchor) return dismiss();
+    dismiss();
+    const card = current();
+    if (!card) return;
+    anchor = button;
+    const form=button.dataset.exampleWord, word=normalize(form);
+    button.setAttribute('aria-expanded','true');
+    headline.textContent=form;
+    base.textContent='';
+    gloss.textContent='查词中…';
+    saveLabel('加入生词本');
+    popup.hidden=false;
+    place();
+    const words=await loadWords();
+    if (anchor!==button) return;
+    const found=findMeaning(word,words,card);
+    const [lemma,meaning]=found ?? [word,''];
+    const key=normalize(lemma);
+    base.textContent=key!==word ? '→ '+lemma : '';
+    gloss.textContent=meaning || (words ? '暂无单独释义，可结合整句译文理解。' : '词典暂时无法加载，请稍后重试。');
+    selection={key,lemma,form,meaning,example:card.example,translation:card.translation||'',
+      origin:episode.series+' '+episode.label, title:episode.title,
+      audio:card.audio, dialogue:enhanced(card.audio)};
+    place();
+    try {
+      const exists=await store('get',key);
+      if (anchor!==button) return;
+      saveLabel(exists?'已加入生词本':'＋ 加入生词本',!!exists);
+    } catch {
+      if (anchor===button) saveLabel('浏览器无法保存生词');
+    }
+    if (anchor===button && button.matches(':focus-visible') && !save.disabled) save.focus({preventScroll:true});
+  }
+  save.addEventListener('click',async()=>{
+    const item=selection;
+    if (!item || save.disabled) return;
+    saveLabel('保存中…');
+    try {
+      await store('add',{...item,savedAt:Date.now()});
+    } catch(err) {
+      if (err?.name!=='ConstraintError') {
+        if (selection===item) saveLabel('未保存，点此重试',false);
+        return;
+      }
+    }
+    if (selection===item) saveLabel('已加入生词本');
+  });
+  popup.querySelector('.wb-x').onclick=()=>dismiss(true);
+  document.addEventListener('pointerdown',e=>{
+    if (anchor && !popup.contains(e.target) && !anchor.contains(e.target)) dismiss();
+  },true);
+  document.addEventListener('keydown',e=>{
+    if (e.key==='Escape' && anchor) {e.preventDefault();dismiss(true);}
+  });
+  window.addEventListener('scroll',move,{passive:true});
+  window.addEventListener('resize',move);
+  window.visualViewport?.addEventListener('resize',move);
+  window.visualViewport?.addEventListener('scroll',move);
+  window.addEventListener('pagehide',()=>{dismiss(); if (book.open) book.close();});
+  document.addEventListener('episode-library-open',()=>dismiss());
+
+  const list=book.querySelector('#wordbook-list');
+  const search=book.querySelector('input');
+  const count=book.querySelector('#book-size');
+  const message=book.querySelector('[role=status]');
+  const undo=book.querySelector('[data-undo-remove]');
+  let rows=[], removed=null;
+  function notice(text,item=null) {
+    message.textContent=text;
+    removed=item;
+    undo.hidden=!item;
+  }
+  function renderList() {
+    count.textContent=rows.length+' 词';
+    search.hidden=!rows.length;
+    if (!rows.length) search.value='';
+    const query=normalize(search.value.trim());
+    const visible=rows.filter(r=>!query||normalize([r.key,r.form,r.meaning,r.origin,r.title].join(' ')).includes(query));
+    list.innerHTML=visible.map(r=>{
+      const form=normalize(r.form);
+      const source=wordMarkup(r.example,w=>normalize(w)===form?'<mark>'+esc(w)+'</mark>':esc(w));
+      return '<article data-saved-word="'+esc(r.key)+'"><div class="wb-heading">'+
+        '<strong lang="en">'+esc(r.form)+'</strong>'+(form!==r.key?'<small lang="en">→ '+esc(r.lemma)+'</small>':'')+
+        '<button type="button" data-remove-word aria-label="移除 '+esc(r.form)+'">移除</button></div>'+
+        '<p class="wb-gloss">'+esc(r.meaning||'参见原句译文')+'</p>'+
+        '<button type="button" data-replay-word title="重听例句原声">'+speaker+'<span lang="en">'+source+'</span></button>'+
+        '<p class="wb-translation">'+esc(r.translation)+'</p>'+
+        '<small class="wb-source">'+esc(r.origin)+'　'+esc(r.title)+'</small></article>';
+    }).join('') || '<p class="wb-empty">'+(rows.length?'没有找到匹配的生词':'点词卡例句里的英文单词，就能加入生词本。')+'</p>';
+  }
+  async function refresh() {
+    try {
+      rows=(await store('getAll')).sort((a,b)=>b.savedAt-a.savedAt);
+      renderList();
+    } catch {
+      list.textContent='无法读取生词本，请检查浏览器存储设置。';
+    }
+  }
+  function openBook() {
+    dismiss();
+    stop();
+    search.value='';
+    notice('仅保存在当前浏览器');
+    list.textContent='正在读取…';
+    book.showModal();
+    refresh();
+  }
+  panel.addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if (button?.matches('[data-example-word]')) lookup(button);
+    else if (button?.id==='open-wordbook') openBook();
+    else dismiss();
+  });
+  search.addEventListener('input',()=>{renderList();list.scrollTop=0;});
+  book.querySelector('.wb-x').onclick=()=>book.close();
+  book.addEventListener('close',()=>{stop();rows=[];removed=null;list.replaceChildren();});
+  book.addEventListener('click',e=>{
+    if (e.target!==book) return;
+    const r=book.getBoundingClientRect();
+    if (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) book.close();
+  });
+  list.addEventListener('click',async e=>{
+    const el=e.target.closest('[data-saved-word]');
+    const item=el&&rows.find(r=>r.key===el.dataset.savedWord);
+    if (!item) return;
+    if (e.target.closest('[data-replay-word]')) {
+      replay(item.audio,item.dialogue);
+    } else if (e.target.closest('[data-remove-word]')) {
+      try {
+        await store('delete',item.key);
+        stop();
+        notice('已移除 '+item.form,item);
+        await refresh();
+      } catch {notice('移除失败，请重试');}
+    }
+  });
+  undo.onclick=async()=>{
+    if (!removed) return;
+    try {
+      await store('add',removed);
+      notice('已恢复');
+      await refresh();
+    } catch {notice('未能恢复，请重新打开生词本查看');}
+  };
+  window.addEventListener('focus',()=>{ if (book.open) refresh(); });
+  return {entry,sentence,dismiss};
+};
+</script>
+<script>
 // One player per episode. Seeking to a cue never changes the watch player's position.
 function createVideoRecap({panel, lesson, state, save, onResolve, onDismiss, onUndo, escapeText, active}) {
   const esc = escapeText;
@@ -3878,10 +4279,10 @@ function dialogueSource(src) {
   return state.dialogueEnabled ? lesson.dialogueAudio?.[src] : null;
 }
 
-function speak(src, rate = 1, useDialogue = true) {
+function speak(src, rate = 1, useDialogue = true, savedDialogue = null) {
   if (!src) return;
   const original = src;
-  if (useDialogue) src = dialogueSource(src) ?? src;
+  if (useDialogue && state.dialogueEnabled) src = savedDialogue ?? dialogueSource(src) ?? src;
   stopVoice();
   const token = audioTurn;
   activated = true;
@@ -3956,6 +4357,7 @@ function toggleCardAudio(preference) {
 
 function setTab(tab) {
   if (!tabs.includes(tab) || tab === state.tab) return;
+  wordbook?.dismiss();
   stopVoice();
   warmCardAudio();
   if (state.tab === 'recap') filmRecap.leave();
@@ -4103,14 +4505,22 @@ function cardMeaning(card) {
   return esc(card.meaning)+(card.commonMeaning ? '<span class="card-common-meaning">（常用义：'+esc(card.commonMeaning)+'）</span>' : '');
 }
 
+const wordbook = $('panel-cards').dataset.dictionary ? window.createExampleWordbook({
+  panel: $('panel-cards'), episode: lesson.episode, esc,
+  current: () => answerDetailCard() ?? activeCard(),
+  stop: stopVoice, enhanced: src => lesson.dialogueAudio?.[src],
+  replay: (normal, enhanced) => speak(normal, 1, true, enhanced)
+}) : null;
+
 function description(card) {
   const translation = card.translation ? '<p class="tip example-translation">'+esc(card.translation)+'</p>' : '';
   const picture = lesson.illustrations?.[card.illustration];
   const photo = picture ? '<figure class="card-photo"><img src="'+esc(picture.src)+'" alt="'+esc(card.meaning)+'" decoding="async"></figure>' : '';
+  const example = wordbook ? wordbook.sentence(card.example) :
+    '<button type="button" class="card-audio-text" data-action="play-card" title="播放例句">'+esc(card.example)+'</button>';
   return photo+'<div class="card-text-pair"><div class="gloss">'+cardMeaning(card)+'</div>'+
     '<p class="tip">'+esc(card.tip)+'</p></div><div class="card-example-divider" aria-hidden="true"></div>'+
-    '<div class="card-text-pair"><p class="sentence"><button type="button" class="card-audio-text" '+
-    'data-action="play-card" title="播放例句" lang="en">'+esc(card.example)+'</button></p>'+translation+'</div>';
+    '<div class="card-text-pair"><p class="sentence" lang="en">'+example+'</p>'+translation+'</div>';
 }
 
 function previousCardButton() {
@@ -4238,17 +4648,20 @@ function practiceProgress(kind, knownIds, total) {
 }
 
 function renderCards(keepScroll = false) {
+  wordbook?.dismiss();
   if (allCards.length && !state.queue.length) finishSection('cards');
   updateAudioBar();
   const completed = [...state.known, ...ignoredCards];
   const area = $('cards-content'), card = activeCard();
+  const book = wordbook?.entry ?? '';
   const prefix = '<div class="row between cards-episode-count"><p class="quiet">本集已完成 '+completed.length+' / '+allCards.length+'</p>'+
-    '<p class="quiet">剩余 '+state.queue.length+'</p></div>'+practiceProgress('cards',completed,allCards.length);
+    '<div class="row book-and-count"><p class="quiet">剩余 '+state.queue.length+'</p>'+book+'</div></div>'+
+    practiceProgress('cards',completed,allCards.length);
   const answerCard = answerDetailCard();
   if (answerCard) {
     if (state.tab === 'cards') warmPracticeCard(answerCard, true);
-    presentPractice(area, '<div class="answer-detail-toolbar"><button type="button" class="subtle" id="answer-back" '+
-      'data-action="back-to-answers">‹ 回到词卡答案</button></div>'+renderCardFace(answerCard, {revealed:true}), keepScroll);
+    presentPractice(area, '<div class="row between answer-detail-toolbar"><button type="button" class="subtle" id="answer-back" '+
+      'data-action="back-to-answers">‹ 回到词卡答案</button>'+book+'</div>'+renderCardFace(answerCard, {revealed:true}), keepScroll);
     return;
   }
   if (partAnswersOpen() || !card) {
