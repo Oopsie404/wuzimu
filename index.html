@@ -1204,7 +1204,7 @@ main.site-loading .header-tools {
   color:#fff8f2;font-size:14px;box-shadow:0 3px 16px #0003;
 }
 .bc-film .bc-screen[data-player-fullscreen] .media-retry {margin-top:env(safe-area-inset-top)}
-/* Inline word targets keep the typography of the sentence. The only audio target is its speaker. */
+/* Keep the normal line intact. Only split it into word targets on request. */
 #open-wordbook, #wordbook button, [data-lookup] button, .line-speaker { -webkit-tap-highlight-color: transparent; }
 #open-wordbook {
   display:inline-flex; align-items:center; gap:4px;
@@ -1234,15 +1234,54 @@ main.site-loading .header-tools {
 .study-card .sentence [data-example-word]:is(:active,[aria-expanded=true]) {
   background:#f0c8aa; color:#2d273e; box-shadow:0 0 0 2px #f0c8aa; text-decoration:none;
 }
-.study-card .sentence .line-speaker {
-  display:inline-flex; justify-content:center; align-items:center; vertical-align:middle;
-  padding:0; margin:-.17em .28em 0 0; border-radius:50%; min-height:0;
-  width:clamp(32px,1.22em,38px); height:clamp(32px,1.22em,38px);
-  color:#f0c8aa; background:#f0c8aa17; border:1px solid #f0c8aa4d;
-  font:inherit; touch-action:manipulation;
+.study-card:has(.lookup-tools) {position:relative;padding-block-end:55px;}
+.lookup-tools {
+  position:absolute; display:flex; align-items:center; gap:8px;
+  inset-inline-start:12px; inset-block-end:6px;
 }
-.study-card .sentence .line-speaker:hover { background:#f0c8aa2d; }
-.study-card .sentence .line-speaker:active { background:#f0c8aa; color:#2d273e; }
+.study-card .lookup-tools button {
+  display:inline-flex; align-items:center; gap:5px;
+  min-height:33px; min-width:54px; padding:0 9px; justify-content:center;
+  border:1px solid #bea9cd61; border-radius:9px; font-size:13px;
+  font-weight:500; color:var(--plum-muted); background:transparent;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+}
+.study-card .lookup-tools button[hidden] {display:none;}
+.lookup-tools svg {height:16px; width:16px; flex:none;}
+.study-card .lookup-tools :is([aria-pressed="true"],button:hover) {
+  background:#f0c8aa13; border-color:#f0c8aa70; color:var(--header-gold);
+}
+.study-card .lookup-tools .line-speaker {
+  border-radius:20px; color:var(--header-gold); border-color:#f0c8aa66;
+  padding-inline:12px; background:#f0c8aa12; gap:8px;
+}
+.study-card .lookup-tools .line-speaker svg {height:20px; width:20px;}
+.study-card .lookup-tools button:active {background:#f0c8aa; color:#2d273e;}
+.study-card:has(.lookup-tools) .card-ignore {min-height:28px; bottom:8px;}
+/* The fixed practice bar must not cover a lookup control on a short screen. */
+#cards-content:has(.lookup-tools) .card-practice-actions {position:static;}
+.study-card .sentence:has([data-example-word]) {line-height:1.53;}
+@media (any-pointer:coarse), (max-width:560px) {
+  .study-card:has(.lookup-tools) {padding-block-end:60px;}
+  .study-card .lookup-tools button {min-height:44px; min-width:62px;}
+  .study-card:has(.lookup-tools) .card-ignore {bottom:12px;min-height:32px;}
+  .study-card .sentence [data-example-word] {min-height:38px; min-width:22px;}
+  .study-card .sentence:has([data-example-word]) {line-height:1.67;}
+}
+@media (max-width:400px), (max-height:500px) and (orientation:landscape) {
+  .lookup-tools {gap:5px; left:8px;}
+  .study-card .lookup-tools button {padding-inline:7px;}
+  .study-card:has(.lookup-tools) .card-ignore {right:8px; font-size:11px; padding-inline:5px;}
+}
+@media (max-width:365px) {
+  .study-card .lookup-tools .line-speaker {min-width:44px; padding:0;}
+  .lookup-tools .line-speaker span {display:none;}
+}
+@media (max-width:299px) {
+  .study-card:has(.lookup-tools) {padding-block-end:98px;}
+  .study-card .lookup-tools {bottom:48px;}
+}
+
 .wb-heading {display:flex; gap:9px; align-items:center; flex-wrap:wrap; overflow-wrap:anywhere;}
 .wb-heading strong {font:600 26px/1.17 var(--serif); min-width:0;}
 .wb-heading small {font:italic 18px/1.28 var(--serif); color:var(--muted);}
@@ -1254,15 +1293,33 @@ main.site-loading .header-tools {
 .wb-heading button:hover {background:var(--surface); color:var(--ink);}
 .wb-gloss {font-size:16px; line-height:1.55; margin:5px 0 0; overflow-wrap:anywhere;}
 [data-lookup] {
-  position:fixed; z-index:5000; width:300px; padding:12px 15px 15px;
+  position:fixed; z-index:5000; width:355px; padding:12px 17px 16px;
   background:var(--paper); border:1px solid #dfd5e8; border-radius:16px;
   box-shadow:0 5px 14px #140d261a,0 14px 50px #140d2640;
   overflow:auto; overscroll-behavior:contain;
 }
-[data-lookup] .wb-heading {padding-right:29px; gap:3px 9px; min-height:32px;}
-[data-lookup] .wb-x {position:absolute; top:10px; right:8px;}
+[data-lookup] .wb-heading {padding-right:35px; gap:3px 9px; min-height:32px;}
+[data-lookup] .wb-x {position:absolute; top:6px; right:5px; width:44px; min-height:44px;}
+.wb-heading .wb-say {
+  margin-left:0; padding:0; min-height:44px; max-width:100%; min-width:0; gap:9px;
+  text-align:left; color:var(--iris); touch-action:manipulation;
+}
+.wb-heading .wb-say svg {flex:none; width:21px; height:21px;}
+.wb-heading .wb-say strong {font-size:27px;}
+[data-lookup] .wb-gloss {font-size:19px;font-weight:650;line-height:1.35; margin-top:3px;}
+.wb-detail {font-size:15px;line-height:1.55;margin:6px 0 0;color:#655677;overflow-wrap:anywhere;}
+.wb-note {font-size:13px;line-height:1.5;color:var(--muted);margin:6px 0;}
+.wb-note:empty,.wb-detail:empty {display:none;}
+[data-lookup] .wb-phrase {color:var(--iris);margin-right:8px;font:600 21px/1.25 var(--serif);}
+@media (max-width:365px), (max-height:500px) {
+  [data-lookup] {padding:9px 13px 12px;}
+  [data-lookup] .wb-say strong {font-size:23px;}
+  [data-lookup] .wb-heading small {font-size:16px;}
+  [data-lookup] .wb-detail {font-size:14px;}
+}
+#wordbook-list .wb-detail {margin:0 0 6px;font-size:14px;}
 #save-word {
-  width:100%; margin-top:12px; padding:6px; font-size:14px; min-height:38px;
+  width:100%; margin-top:12px; padding:6px; font-size:14px; min-height:44px;
   border:0; background:var(--iris); color:white;
 }
 #save-word:hover:not(:disabled) {background:#61487b;}
@@ -1473,7 +1530,7 @@ html:has(#daily-review[open]) {overflow:hidden;}
     <button type="button" role="tab" id="tab-watch" data-tab="watch" aria-controls="panel-watch">看剧</button>
     <button type="button" role="tab" id="tab-recap" data-tab="recap" aria-controls="panel-recap">复盘</button>
   </nav>
-  <section role="tabpanel" id="panel-cards" aria-labelledby="tab-cards" data-dictionary="./example-dictionary.json?v=19b5bbe3eec8">
+  <section role="tabpanel" id="panel-cards" aria-labelledby="tab-cards" data-dictionary="./example-dictionary.json?v=ad2d289f5ee8">
     <div class="sound-tools">
       <button type="button" class="primary" id="sound-start" data-action="start-audio">开始有声练习</button>
       <button type="button" class="subtle audio-switch" id="sound-toggle" data-action="toggle-word-audio">词头自动播放开</button>
@@ -3464,13 +3521,18 @@ function listenBlankIndexes(item, exercise) {
 <script>
 // A single episode is active per page. Saved examples are shared by all episodes on this origin.
 'use strict';
-window.createExampleWordbook = function ({panel, episode, esc, current, stop, enhanced, replay}) {
+window.createExampleWordbook = function ({panel, episode, cards, esc, current, stop, enhanced, replay, pronounce}) {
   const normalize = s => s.toLowerCase().replace(/[‘’ʼ＇]/g, "'");
   const token = /[A-Za-z0-9À-ÖØ-öø-ÿ]+(?:['‘’ʼ＇-][A-Za-z0-9À-ÖØ-öø-ÿ]+)*/g;
   const svg = path => '<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="'+path+'"/></svg>';
   const speaker = svg('M3 9h4l5-4v14l-5-4H3z M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14');
   const bookmark = svg('M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z');
   const cross = svg('M6 6l12 12M18 6 6 18');
+  const lens = svg('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6');
+  const waveform = svg('M2 10v4m4-7v10m4-14v18m4-14v10m4-12v14m4-9v4');
+  const tools = '<div class="lookup-tools"><button type="button" data-lookup-toggle aria-pressed="false">'+lens+
+    '查词</button><button type="button" class="line-speaker" data-action="play-card" aria-label="播放整句原声" hidden>'+
+    waveform+'<span>听整句</span></button></div>';
   const entry = '<button type="button" id="open-wordbook" aria-haspopup="dialog" aria-controls="wordbook">'+bookmark+'生词本</button>';
   let dictionary;
   function loadWords() {
@@ -3479,12 +3541,15 @@ window.createExampleWordbook = function ({panel, episode, esc, current, stop, en
       const timer = setTimeout(()=>controller.abort(), 9000);
       dictionary = fetch(panel.dataset.dictionary,{signal:controller.signal, cache:'force-cache'})
         .then(response=>{ if (!response.ok) throw Error(); return response.json(); })
-        .then(data=>{ if (!data?.words) throw Error(); return data.words; })
+        .then(data=>{ if (!data?.words) throw Error(); return data; })
         .catch(()=>{ dictionary = null; return null; })
         .finally(()=>clearTimeout(timer));
     }
     return dictionary;
   }
+  panel.addEventListener('pointerover',event=>{
+    if (!dictionary && !navigator.connection?.saveData && event.target.closest('[data-lookup-toggle]')) loadWords();
+  });
 
   function wordMarkup(text, format) {
     let result = '', pos = 0;
@@ -3496,11 +3561,24 @@ window.createExampleWordbook = function ({panel, episode, esc, current, stop, en
     }
     return result + esc(text.slice(pos));
   }
-  function sentence(text) {
-    // Warm once on the first reveal. The card and its audio never wait on a lookup.
-    if (!navigator.connection?.saveData) loadWords();
-    return '<button type="button" data-action="play-card" class="line-speaker" aria-label="播放例句原声" title="播放例句原声">'+speaker+'</button>' +
-      wordMarkup(text, word=>'<button type="button" data-example-word="'+esc(word)+'" aria-haspopup="dialog" aria-expanded="false" title="点词查义">'+esc(word)+'</button>');
+  function sentence(text, lookupMode=false) {
+    if (!lookupMode) return '<button type="button" class="card-audio-text" data-action="play-card" title="播放例句原声">'+esc(text)+'</button>';
+    let n=0;
+    return wordMarkup(text, word=>'<button type="button" data-example-word="'+esc(word)+'" data-word-index="'+
+      (n++)+'" aria-haspopup="dialog" aria-expanded="false">'+esc(word)+'</button>');
+  }
+  function toggleMode(control) {
+    dismiss();
+    const card=control.closest('.study-card');
+    const before=control.getBoundingClientRect();
+    const on=control.getAttribute('aria-pressed')!=='true';
+    card.querySelector('.sentence').innerHTML=sentence(current().example,on);
+    control.setAttribute('aria-pressed',String(on));
+    control.innerHTML=on?svg('M4 12l5 5L20 6')+'查完了':lens+'查词';
+    control.nextElementSibling.hidden=!on;
+    if (on) loadWords();
+    const after=control.getBoundingClientRect();
+    if (after.bottom>innerHeight-4 && before.bottom<=innerHeight) window.scrollBy(0,after.bottom-before.bottom);
   }
 
   // Use a store separate from lesson progress. An atomic add prevents double clicks
@@ -3539,12 +3617,16 @@ window.createExampleWordbook = function ({panel, episode, esc, current, stop, en
   popup.dataset.lookup = '';
   popup.setAttribute('role','dialog');
   popup.setAttribute('aria-label','例句查词');
-  popup.innerHTML = '<div class="wb-heading"><strong lang="en"></strong><small lang="en"></small>'+
+  popup.innerHTML = '<div class="wb-heading"><button type="button" class="wb-say" data-say-word><strong lang="en"></strong>'+speaker+'</button><small lang="en"></small>'+
     '<button type="button" class="wb-x" aria-label="关闭释义">'+cross+'</button></div>'+
-    '<p class="wb-gloss" aria-live="polite"></p><button id="save-word" type="button"></button>';
+    '<p class="wb-gloss" aria-live="polite"></p><p class="wb-detail"></p><p class="wb-note" role="status"></p>'+
+    '<button id="save-word" type="button"></button>';
   const headline = popup.querySelector('strong');
   const base = popup.querySelector('small');
   const gloss = popup.querySelector('.wb-gloss');
+  const detail = popup.querySelector('.wb-detail');
+  const say = popup.querySelector('[data-say-word]');
+  const feedback = popup.querySelector('.wb-note');
   const save = popup.querySelector('#save-word');
   const book = document.createElement('dialog');
   book.id = 'wordbook';
@@ -3576,6 +3658,14 @@ window.createExampleWordbook = function ({panel, episode, esc, current, stop, en
     const center = bounds.left+bounds.width/2;
     // Keep the surrounding context and speaker accessible whenever there is room.
     const line = anchor.closest('.sentence').getBoundingClientRect();
+    const toolbar=anchor.closest('.study-card').querySelector('.lookup-tools').getBoundingClientRect();
+    if (height<530 && line.left-left>=300) {
+      popup.style.maxWidth=Math.min(width,line.left-left-12)+'px';
+      const limit=toolbar.top-9-popup.offsetHeight;
+      popup.style.left=line.left-popup.offsetWidth-12+'px';
+      popup.style.top=Math.max(top,Math.min(limit,top+(height-popup.offsetHeight)/2))+'px';
+      return;
+    }
     const above = line.top - popup.offsetHeight - 9;
     const bottomLimit = top+height-popup.offsetHeight;
     const y = above >= top ? above : line.bottom+9 <= bottomLimit ? line.bottom+9 :
@@ -3592,41 +3682,164 @@ window.createExampleWordbook = function ({panel, episode, esc, current, stop, en
     save.textContent=label;
     save.classList.toggle('wb-saved',label==='已加入生词本');
   }
-  function findMeaning(word, words, card) {
-    let found = words && Object.hasOwn(words,word) ? words[word] : null;
-    if (word === normalize(card.term) || (found && normalize(found[0]) === normalize(card.term))) {
-      return [found?.[0] ?? word,card.meaning];
-    }
-    if (!found && words && word.includes('-')) {
-      const senses = word.split('-').map(t=>Object.hasOwn(words,t)?words[t][1]:'');
-      if (senses.every(Boolean)) found=[word, senses.join(' / ')];
-    }
-    return found;
+  const own=(dict,key)=>dict && Object.hasOwn(dict,key)?dict[key]:undefined;
+  function voiceURL(data,word) {
+    const clip=own(data?.voices,word);
+    if (!clip) return '';
+    const [n,name]=clip.split(':');
+    return data.roots[n]+'/'+name+'.wav';
   }
+  function inPhrase(text, index, data, card) {
+    // Only consider expressions containing this occurrence. Do not join
+    // fragments across a comma, a pause, or a sentence boundary.
+    const matches=[...text.matchAll(token)].filter(m=>!/^\d+$/.test(m[0]));
+    const t=matches[index];
+    if (!t) return null;
+    let best;
+    for (let start=Math.max(0,index-6);start<=index;start++) {
+      for (let end=Math.max(index,start+1);end<Math.min(start+7,matches.length);end++) {
+        const slice=text.slice(matches[start].index,matches[end].index+matches[end][0].length);
+        if (/[^\wÀ-ÖØ-öø-ÿ'‘’ʼ＇\s-]/.test(slice)) break;
+        const name=normalPhrase(slice);
+        const note=own(data?.phrases,name);
+        const target=normalPhrase(card.term)===name?card:null;
+        if ((!note && !target) || (best && best.span>=end-start)) continue;
+        best={phrase:slice,span:end-start,meaning:target?.meaning || note[0],tip:note?.[1] || target.tip};
+      }
+    }
+    return best;
+  }
+  const normalPhrase=s=>normalize(s.trim()).replace(/\s+/g,' ');
+  function contextualReading(text,index,word) {
+    const tokenAt=[...text.matchAll(token)].filter(m=>!/^\d+$/.test(m[0]))[index];
+    if (!tokenAt) return null;
+    const left=normalPhrase(text.slice(0,tokenAt.index)), right=normalPhrase(text.slice(tokenAt.index+tokenAt[0].length));
+    const article=/\b(?:a|an|the|any|no|some|good|bad|my|your|his|her|our|their|this|that|what|one)\s*$/.test(left);
+    const verb=/\b(?:to|will|can|should|could|would|don't|didn't|please|won't|might|gonna|let's)$/.test(left);
+    if (word==='use') return article || /\b(?:marijuana|drug|alcohol|personal|public|private|daily|in|of|make|made)$/.test(left) || /^of\b/.test(right)
+      ? ['use:n','使用，用途','作名词时尾音是 /s/。make good use of it 是「好好利用它」。']
+      : ['use','用，需要','动词结尾读 /z/。I could use a break. 是「我真想歇会儿」。'];
+    if (word==='excuse') return article || /^for\b/.test(right)
+      ? ['excuse:n','借口','作名词时尾音是 /s/。That’s no excuse. 是说「这不能当借口」。']
+      : ['excuse','原谅，劳驾','作动词时尾音是 /z/。Excuse me 可以用来借过、打断别人或引起注意。'];
+    if (word==='live') return /^(?:show|audience|band|music|tv|performance|broadcast|on (?:tv|stage|the air))\b/.test(right)||/\b(?:go|went|going|watch it|see it|saw it|we're|doing it)$/.test(left)
+      ? ['live:adj','现场的，直播的','这里读 /laɪv/，比如 live music 是现场演奏的音乐。']
+      : ['live:v','住，生活','动词读 /lɪv/。I live nearby. 表示我就住在附近。'];
+    if (word==='read') {
+      if (/\b(?:have|has|had|already|never actually|yesterday|ever|last|(?:i|we|you|they)'ve|i just)$/.test(left))
+        return ['read:past','读过，看过','过去式和过去分词读 /rɛd/，和 red 同音。'];
+      if (verb || /\bdid (?:he|she|we|they|you|i)$/.test(left)) return ['read:v','读，阅读','原形读 /riːd/，过去式拼写一样，读音和 red 相同。'];
+    }
+    if (word==='close') {
+      if (/^(?:to|enough|friends?|calls?|by|with)\b/.test(right) || /\b(?:how|very|really|too|pretty|so|that|this|get|got|we're|stay)$/.test(left))
+        return ['close:adj','近，亲近','结尾读 /s/。We’re close. 可以指关系好，也可以指离目标不远。'];
+      if (verb || /^(?:the|that|it|your|my|this|up)\b/.test(right))
+        return ['close:v','关上','动词结尾读 /z/，如 close the door「把门关上」。'];
+    }
+    if (word==='present' && verb) return ['present:v','展示，介绍','动词重音在后。present an idea 指把想法讲给别人听。'];
+    if (word==='record' && (article || verb || /\b(?:criminal|world|track|on|off the)$/.test(left))) return verb
+      ? ['record:v','录下来','动词重读后半部分。Can I record this? 是在征求录音许可。']
+      : ['record:n','记录，唱片','名词重读前半部分。off the record 表示这话不要公开。'];
+    if (word==='wind' && /^(?:up|down|it|the)\b/.test(right)) return ['wind:v','绕，转动','动词读 /waɪnd/。wind up 可指最后落得某种结果，wind down 常指放松下来。'];
+    if (word==='lead' && /^(?:paint|poisoning|pipes?|pencil)\b/.test(right)) return ['lead:n','铅','金属铅读 /lɛd/，lead paint 是含铅油漆。'];
+    if (word==='lead' && verb) return ['lead:v','带领，导致','动词读 /liːd/。lead to a problem 就是引起问题。'];
+    return null;
+  }
+  function explain(button, data, card) {
+    const form=button.dataset.exampleWord, word=normalize(form);
+    const [lemma,short]=own(data?.words,word) ?? [word,''];
+    const key=normalize(lemma);
+    const match=c=>word===normalize(c.term) || key===normalize(c.term);
+    const exact=match(card) ? card : cards.find(c=>c.example===card.example && match(c));
+    const idiom=inPhrase(card.example,+button.dataset.wordIndex,data,card);
+    const note=own(data?.notes,word) ?? own(data?.notes,key);
+    const reading=contextualReading(card.example,+button.dataset.wordIndex,word);
+    const wordAudio=(exact && word===normalize(exact.term) && exact.wordAudio) ||
+      (reading && voiceURL(data,reading[0])) || voiceURL(data,word);
+    let meaning=exact?.meaning || reading?.[1] || note?.[0] || short;
+    let tip=exact?.tip || reading?.[2] || note?.[1] || own(data?.tips,key) || '';
+    if (idiom) {
+      // Keep the clicked word as the bookmark and audio target, but make
+      // the meaning of the group explicit instead of translating literally.
+      tip=idiom.phrase+'「'+idiom.meaning+'」'+(idiom.tip?'。'+idiom.tip:'');
+    }
+    if (!meaning && word.includes('-')) {
+      const pieces=word.split('-').map(t=>own(data?.words,t)?.[1]);
+      if (pieces.every(Boolean)) meaning=pieces.join(' / ');
+    }
+    if (!tip && key!==word) {
+      tip=key.includes(' ')?form+' 是 '+lemma+' 的口语缩写。':
+        (word.endsWith("'s")?lemma+' 后面的 ’s 可以表示所属，也可以是 is 或 has 的缩写。':form+' 是 '+lemma+' 在这句话里的形式。');
+    }
+    if (!tip && /人名|地名|城市|姓氏/.test(meaning)) tip='这里是专有名称。听对话时留意说话人是在称呼谁，或提到哪个地方。';
+    if (!tip && card.translation) tip='整句意思是「'+card.translation+'」';
+    return {key,lemma,form,meaning,tip,wordAudio,idiom,episodeId:episode.id,example:card.example,
+      translation:card.translation||'',origin:episode.series+' '+episode.label,title:episode.title,
+      audio:card.audio,dialogue:enhanced(card.audio)};
+  }
+
+  // Keep the same speech channel as the rest of the card. Neither a stale
+  // dictionary request nor a late media failure may interrupt the next word.
+  let utterance;
+  window.stopLookupSpeech=()=>{
+    if (!utterance) return;
+    utterance=null;
+    window.speechSynthesis?.cancel();
+  };
+  function localVoice(form,failed) {
+    window.stopLookupSpeech();
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return failed();
+    const msg=new SpeechSynthesisUtterance(form);
+    const voices=speechSynthesis.getVoices().filter(v=>/^en[-_]US$/i.test(v.lang));
+    msg.voice=voices.find(v=>v.localService && /Samantha|Ava|Joanna|Aria|Jenny/i.test(v.name)) ||
+      voices.find(v=>v.localService) || voices[0] || null;
+    msg.lang='en-US';
+    msg.rate=.94;
+    msg.onend=()=>{if (utterance===msg) utterance=null;};
+    msg.onerror=()=>{if (utterance===msg) {utterance=null;failed();}};
+    utterance=msg;
+    speechSynthesis.speak(msg);
+  }
+  function sayWord(item,status) {
+    if (!item) return;
+    const fallback=()=>localVoice(item.form,()=>{
+      if (status) status.textContent='当前设备无法朗读这个词，可以听整句原声。';
+      move();
+    });
+    if (item.wordAudio) pronounce(item.wordAudio,fallback);
+    else {stop();fallback();}
+  }
+  say.onclick=()=>sayWord(selection,feedback);
   async function lookup(button) {
-    if (button===anchor) return dismiss();
+    if (button===anchor) return sayWord(selection,feedback);
     dismiss();
     const card = current();
     if (!card) return;
-    anchor = button;
-    const form=button.dataset.exampleWord, word=normalize(form);
+    stop();
+    anchor=button;
     button.setAttribute('aria-expanded','true');
-    headline.textContent=form;
-    base.textContent='';
+    headline.textContent=button.dataset.exampleWord;
+    base.textContent=detail.textContent=feedback.textContent='';
     gloss.textContent='查词中…';
+    say.disabled=true;
+    say.setAttribute('aria-label','朗读 '+headline.textContent);
     saveLabel('加入生词本');
     popup.hidden=false;
+    popup.scrollTop=0;
     place();
-    const words=await loadWords();
+    const data=await loadWords();
     if (anchor!==button) return;
-    const found=findMeaning(word,words,card);
-    const [lemma,meaning]=found ?? [word,''];
-    const key=normalize(lemma);
-    base.textContent=key!==word ? '→ '+lemma : '';
-    gloss.textContent=meaning || (words ? '暂无单独释义，可结合整句译文理解。' : '词典暂时无法加载，请稍后重试。');
-    selection={key,lemma,form,meaning,episodeId:episode.id,example:card.example,translation:card.translation||'',
-      origin:episode.series+' '+episode.label, title:episode.title,
-      audio:card.audio, dialogue:enhanced(card.audio)};
+    selection=explain(button,data,card);
+    const {form,key,lemma,meaning,tip,idiom}=selection;
+    base.textContent=key!==normalize(form)?'→ '+lemma:'';
+    gloss.textContent=meaning || (data?'暂未收录单独释义':'词典暂时无法加载，请稍后重试。');
+    detail.textContent=tip;
+    if (idiom) {
+      gloss.innerHTML='<span class="wb-phrase" lang="en">'+esc(idiom.phrase)+'</span>'+esc(idiom.meaning);
+      detail.textContent=idiom.tip+(meaning?'　'+form+' 的常用义是「'+meaning+'」。':'');
+    }
+    say.disabled=false;
+    sayWord(selection,feedback);
     place();
     try {
       const exists=await store('get',key);
@@ -3635,8 +3848,9 @@ window.createExampleWordbook = function ({panel, episode, esc, current, stop, en
     } catch {
       if (anchor===button) saveLabel('浏览器无法保存生词');
     }
-    if (anchor===button && button.matches(':focus-visible') && !save.disabled) save.focus({preventScroll:true});
+    if (anchor===button && button.matches(':focus-visible')) say.focus({preventScroll:true});
   }
+
   save.addEventListener('click',async()=>{
     const item=selection;
     if (!item || save.disabled) return;
@@ -3681,18 +3895,20 @@ window.createExampleWordbook = function ({panel, episode, esc, current, stop, en
     search.hidden=!rows.length;
     if (!rows.length) search.value='';
     const query=normalize(search.value.trim());
-    const visible=rows.filter(r=>!query||normalize([r.key,r.form,r.meaning,r.origin,r.title].join(' ')).includes(query));
+    const visible=rows.filter(r=>!query||normalize([r.key,r.form,r.meaning,r.tip,r.origin,r.title].join(' ')).includes(query));
     list.innerHTML=visible.map(r=>{
       const form=normalize(r.form);
       const source=wordMarkup(r.example,w=>normalize(w)===form?'<mark>'+esc(w)+'</mark>':esc(w));
       return '<article data-saved-word="'+esc(r.key)+'"><div class="wb-heading">'+
-        '<strong lang="en">'+esc(r.form)+'</strong>'+(form!==r.key?'<small lang="en">→ '+esc(r.lemma)+'</small>':'')+
+        '<button type="button" class="wb-say" data-say-word aria-label="朗读 '+esc(r.form)+'"><strong lang="en">'+esc(r.form)+'</strong>'+speaker+'</button>'+
+        (form!==r.key?'<small lang="en">→ '+esc(r.lemma)+'</small>':'')+
         '<button type="button" data-remove-word aria-label="移除 '+esc(r.form)+'">移除</button></div>'+
         '<p class="wb-gloss">'+esc(r.meaning||'参见原句译文')+'</p>'+
+        (r.tip?'<p class="wb-detail">'+esc(r.tip)+'</p>':'')+
         '<button type="button" data-replay-word title="重听例句原声">'+speaker+'<span lang="en">'+source+'</span></button>'+
         '<p class="wb-translation">'+esc(r.translation)+'</p>'+
         '<small class="wb-source">'+esc(r.origin)+'　'+esc(r.title)+'</small></article>';
-    }).join('') || '<p class="wb-empty">'+(rows.length?'没有找到匹配的生词':'点词卡例句里的英文单词，就能加入生词本。')+'</p>';
+    }).join('') || '<p class="wb-empty">'+(rows.length?'没有找到匹配的生词':'在词卡左下角点「查词」，再点例句中的词，就能收藏。')+'</p>';
   }
   async function refresh() {
     try {
@@ -3713,7 +3929,8 @@ window.createExampleWordbook = function ({panel, episode, esc, current, stop, en
   }
   panel.addEventListener('click',event=>{
     const button=event.target.closest('button');
-    if (button?.matches('[data-example-word]')) lookup(button);
+    if (button?.matches('[data-lookup-toggle]')) toggleMode(button);
+    else if (button?.matches('[data-example-word]')) lookup(button);
     else dismiss();
   });
   search.addEventListener('input',()=>{renderList();list.scrollTop=0;});
@@ -3728,7 +3945,9 @@ window.createExampleWordbook = function ({panel, episode, esc, current, stop, en
     const el=e.target.closest('[data-saved-word]');
     const item=el&&rows.find(r=>r.key===el.dataset.savedWord);
     if (!item) return;
-    if (e.target.closest('[data-replay-word]')) {
+    if (e.target.closest('[data-say-word]')) {
+      sayWord(item,message);
+    } else if (e.target.closest('[data-replay-word]')) {
       replay(item.audio,item.dialogue);
     } else if (e.target.closest('[data-remove-word]')) {
       try {
@@ -3748,7 +3967,7 @@ window.createExampleWordbook = function ({panel, episode, esc, current, stop, en
     } catch {notice('未能恢复，请重新打开生词本查看');}
   };
   window.addEventListener('focus',()=>{ if (book.open) refresh(); });
-  return {entry,sentence,dismiss,openBook,items:()=>store('getAll')};
+  return {entry,tools,sentence,dismiss,openBook,localVoice,items:()=>store('getAll')};
 };
 </script>
 <script>
@@ -3950,7 +4169,8 @@ window.createDailyReview = function ({wordbook, lesson, state, esc, ignoredCardK
       if (source==='book') {
         const w=item.word;
         return {term:w.form,meaning:w.meaning,example:w.example,translation:w.translation,
-          audio:w.audio,dialogue:w.dialogue,origin:w.origin,tip:w.key!==w.form.toLowerCase()?w.lemma:''};
+          audio:w.audio,wordAudio:w.wordAudio,dialogue:w.dialogue,origin:w.origin,
+          tip:w.tip || (w.key!==w.form.toLowerCase()?w.lemma:'')};
       }
       try {
         const data=await getLesson(source.id);
@@ -4033,13 +4253,17 @@ window.createDailyReview = function ({wordbook, lesson, state, esc, ignoredCardK
   const audio=new Audio();
   const speaker='<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14"/></svg>';
   let audioTurn=0;
-  function stopAudio() {audioTurn++;audio.pause();}
+  function stopAudio() {audioTurn++;audio.pause();window.stopLookupSpeech?.();}
   function play(sentence) {
     stopAudio();
     const turn=audioTurn;
     const plain=sentence?card.audio:card.wordAudio;
     const note=body.querySelector('.daily-notice');
     note.textContent='';
+    const localWord=()=>wordbook.localVoice(card.term,()=>{
+      if (turn===audioTurn) note.textContent='设备暂时无法朗读，试试点原句。';
+    });
+    if (!sentence && !plain) return localWord();
     async function start(url) {
       try {
         if (!url) throw Error();
@@ -4049,6 +4273,7 @@ window.createDailyReview = function ({wordbook, lesson, state, esc, ignoredCardK
       } catch (err) {
         if (turn!==audioTurn || !dialog.open) return;
         if (url!==plain && err.name!=='NotAllowedError') return start(plain);
+        if (!sentence && err.name!=='NotAllowedError') return localWord();
         note.textContent=err.name==='NotAllowedError'?'点喇叭播放原声':'暂时无法播放，点喇叭重试';
         if (mode==='question' && current.stage && err.name!=='NotAllowedError') {
           body.querySelector('.daily-listen').innerHTML='<span lang="en">'+esc(card.example)+'</span>'+speaker;
@@ -4064,7 +4289,7 @@ window.createDailyReview = function ({wordbook, lesson, state, esc, ignoredCardK
   }
   function showQuestion(revealed=false) {
     const term='<strong lang="en" class="daily-term">'+esc(card.term)+'</strong>';
-    const head=card.wordAudio ? action('word',term+speaker,'daily-head') : term;
+    const head=action('word',term+speaker,'daily-head');
     const ipa=card.ipa?'<span lang="en" class="daily-ipa">'+esc(card.ipa)+'</span>':'';
     const question=current.stage ? action('sentence',speaker+'<span>听原句，想一想意思</span>','daily-listen') :
       head+ipa+(card.wordAudio?'':action('sentence',speaker+'原句','daily-listen'));
@@ -4078,7 +4303,7 @@ window.createDailyReview = function ({wordbook, lesson, state, esc, ignoredCardK
       esc(card.origin)+'</div><div class="daily-prompt">'+(revealed?detail:question)+'</div>'+
       '<p role="status" class="daily-notice"></p></div><div class="wide-buttons">'+buttons+'</div>');
     mode=revealed?'answer':'question';
-    if (revealed || current.stage || !card.wordAudio) {
+    if (revealed || current.stage) {
       if (state.autoExampleEnabled) play(true);
     } else if (state.autoWordEnabled) play(false);
   }
@@ -4820,6 +5045,7 @@ const watchStudy = window.renderWatchStudy($('player'), lesson.watchCues, {
 function stopVoice() {
   audioTurn++;
   voice.pause();
+  window.stopLookupSpeech?.();
 }
 
 function updateCompletionBadges() {
@@ -4888,7 +5114,7 @@ function dialogueSource(src) {
   return state.dialogueEnabled ? lesson.dialogueAudio?.[src] : null;
 }
 
-function speak(src, rate = 1, useDialogue = true, savedDialogue = null) {
+function speak(src, rate = 1, useDialogue = true, savedDialogue = null, fallback = null) {
   if (!src) return;
   const original = src;
   if (useDialogue && state.dialogueEnabled) src = savedDialogue ?? dialogueSource(src) ?? src;
@@ -4908,6 +5134,7 @@ function speak(src, rate = 1, useDialogue = true, savedDialogue = null) {
       speak(original, rate, false);
       return;
     }
+    if (fallback && err.name !== 'NotAllowedError') return fallback();
     if (err.name === 'NotAllowedError') activated = false;
     updateAudioBar();
     $('notice').textContent = err.name === 'NotAllowedError' ? '点播放按钮开启声音。' : '暂时无法播放这条音频，请重试。';
@@ -5116,6 +5343,8 @@ function cardMeaning(card) {
 
 const wordbook = $('panel-cards').dataset.dictionary ? window.createExampleWordbook({
   panel: $('panel-cards'), episode: lesson.episode, esc,
+  cards: lesson.cards,
+  pronounce: (src, fallback) => speak(src, 1, false, null, fallback),
   current: () => answerDetailCard() ?? activeCard(),
   stop: stopVoice, enhanced: src => lesson.dialogueAudio?.[src],
   replay: (normal, enhanced) => speak(normal, 1, true, enhanced)
@@ -5205,7 +5434,7 @@ function renderCardFace(card, {revealed, practice = false}) {
     '<div class="word-line"><button type="button" class="word card-audio-text" data-action="play-term" '+
     'title="播放词头" lang="en">'+esc(card.term)+'</button>'+
     '<div class="ipa" lang="en">'+esc(card.ipa)+'</div></div>'+
-    (revealed ? '<div class="card-description">'+description(card)+'</div>' : '')+ignore+'</div>';
+    (revealed ? '<div class="card-description">'+description(card)+'</div>'+(wordbook?.tools || '') : '')+ignore+'</div>';
 }
 
 function presentPractice(area, html, keepScroll) {
