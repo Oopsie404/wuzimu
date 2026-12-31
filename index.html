@@ -1292,10 +1292,10 @@ main.site-loading .header-tools {
 [data-lookup] .wb-heading {padding-right:35px; gap:3px 9px; min-height:32px;}
 [data-lookup] .wb-x {position:absolute; top:6px; right:5px; width:44px; min-height:44px;}
 .wb-heading .wb-say {
-  margin-left:0; padding:0; min-height:44px; max-width:100%; min-width:0; gap:9px;
+  margin-left:0; padding:0; min-height:44px; max-width:100%; min-width:44px; justify-content:flex-start;
   text-align:left; color:var(--iris); touch-action:manipulation;
 }
-.wb-heading .wb-say svg {flex:none; width:21px; height:21px;}
+.wb-heading .wb-say:active strong {opacity:.66;}
 .wb-heading .wb-say strong {font-size:27px;}
 [data-lookup] .wb-gloss {font-size:19px;font-weight:650;line-height:1.35; margin-top:3px;}
 .wb-detail {font-size:15px;line-height:1.55;margin:6px 0 0;color:#655677;overflow-wrap:anywhere;}
@@ -3464,7 +3464,6 @@ window.createExampleLookup = function ({panel, episode, cards, esc, current, sto
   const normalize = s => s.toLowerCase().replace(/[‘’ʼ＇]/g, "'");
   const token = /\d+(?=[ap]\.m\b)|(?<![a-z])(?:ph\.d|(?:[a-z]\.)+[a-z])(?![a-z])(?:\.['‘’ʼ＇]d)?|[A-Za-z0-9À-ÖØ-öø-ÿ]+(?:['‘’ʼ＇-][A-Za-z0-9À-ÖØ-öø-ÿ]+)*/gi;
   const svg = path => '<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="'+path+'"/></svg>';
-  const speaker = svg('M3 9h4l5-4v14l-5-4H3z M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14');
   const cross = svg('M6 6l12 12M18 6 6 18');
   const lens = svg('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6');
   const waveform = svg('M2 10v4m4-7v10m4-14v18m4-14v10m4-12v14m4-9v4');
@@ -3563,7 +3562,7 @@ window.createExampleLookup = function ({panel, episode, cards, esc, current, sto
   popup.dataset.lookup = '';
   popup.setAttribute('role','dialog');
   popup.setAttribute('aria-label','例句查词');
-  popup.innerHTML = '<div class="wb-heading"><button type="button" class="wb-say" data-say-word><strong lang="en"></strong>'+speaker+'</button><small lang="en"></small>'+
+  popup.innerHTML = '<div class="wb-heading"><button type="button" class="wb-say" data-say-word><strong lang="en"></strong></button><small lang="en"></small>'+
     '<button type="button" class="wb-x" aria-label="关闭释义">'+cross+'</button></div>'+
     '<p class="wb-gloss" aria-live="polite"></p><p class="wb-detail"></p><p class="wb-note" role="status"></p>'+
     '<button id="save-word" type="button"></button>';
@@ -3811,7 +3810,7 @@ window.createExampleLookup = function ({panel, episode, cards, esc, current, sto
     const data=await loadWords(button.dataset.exampleWord);
     if (anchor!==button) return;
     if (!data) {
-      gloss.textContent='词典暂时无法加载，点喇叭重试。';
+      gloss.textContent='词典暂时无法加载，点单词重试。';
       say.disabled=false;
       place();
       return;
