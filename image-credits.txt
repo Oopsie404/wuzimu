@@ -568,6 +568,11 @@ Simon Doggett · CC BY 2.0, resized
 https://commons.wikimedia.org/wiki/File:Roast_Bone_Marrow_%26_Parsley_Salad_(3512154149).jpg
 https://creativecommons.org/licenses/by/2.0/
 
+./images/4b8786e76dec3b727dd8dbc4b4e3d03594933b1011c2a6580c1d9b4b503b7188.webp
+Kimberly Vardeman · CC BY 2.0
+https://commons.wikimedia.org/wiki/File:New_York_Cheesecake_with_Blueberries.jpg
+https://creativecommons.org/licenses/by/2.0/
+
 ./images/4bc30ed1ad0064e78f3ab999b8c1a7ab4c17d7151074ebc3a641ae1a302d4076.webp
 No machine-readable author provided. Kaszeta assumed (based on copyright claims). · Public domain
 https://commons.wikimedia.org/wiki/File:Biscuits-and-gravy.jpg
@@ -928,6 +933,11 @@ https://creativecommons.org/licenses/by/2.0/
 BrokenSphere · CC BY-SA 3.0
 https://commons.wikimedia.org/wiki/File:Chips_Ahoy%21_regular_chocolate_chip_cookies.JPG
 https://creativecommons.org/licenses/by-sa/3.0/
+
+./images/74e219cd9fcb745c59148cb4f6aaa45554a9245a8097d20351b646bc78ba8d6d.webp
+Ivar Leidus · CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Passion_fruits_-_whole_and_halved.jpg
+https://creativecommons.org/licenses/by-sa/4.0/
 
 ./images/7530cd605e7d784c5347f92432af9ef16d806037842be948336d460392717091.webp
 kellywritershouse · CC BY 4.0, resized
@@ -1633,6 +1643,11 @@ MadMona · CC BY-SA 4.0
 https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D1%80%D0%BC%D0%B0%D0%BB%D0%B0%D0%B4_%D0%BE%D0%B4_%D0%BA%D0%B0%D1%98%D1%81%D0%B8%D0%B8_2.jpg
 https://creativecommons.org/licenses/by-sa/4.0/
 
+./images/c8ed638e9a9a444edacfaa8c1c38c617b1b1de6b676d3a0ed5429aa0457a8108.webp
+chee.hong · CC BY 2.0
+https://commons.wikimedia.org/wiki/File:Nachos-cheese.jpg
+https://creativecommons.org/licenses/by/2.0/
+
 ./images/c92a9e4002d03c9f4f97f116b58fd33525c851fbefb2ba53d53d2b95be5ec001.webp
 Deepak Official Id · CC BY-SA 4.0
 https://commons.wikimedia.org/wiki/File:Chicken_shawarma.jpg
@@ -1746,6 +1761,11 @@ Geoff · CC BY-SA 3.0
 https://commons.wikimedia.org/wiki/File:Nutter_Butter_cookies.JPG
 https://creativecommons.org/licenses/by-sa/3.0/
 
+./images/d795317196d3967edbcbce13cc9f82d0db0420af0f361b765ce9157b3f8ebe09.webp
+Glane23 · CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:Bear_claw_pastry.JPG
+https://creativecommons.org/licenses/by-sa/3.0/
+
 ./images/d9fcd95fed2b21bd62b33928558c350d07846219bfa4497ba9a525b17bac8d63.webp
 Miansari66 · CC0
 https://commons.wikimedia.org/wiki/File:Tabouleh_1.JPG
@@ -1846,6 +1866,10 @@ https://creativecommons.org/licenses/by/4.0/
 روتانا · CC BY 4.0
 https://commons.wikimedia.org/wiki/File:Hot_Latte.jpg
 https://creativecommons.org/licenses/by/4.0/
+
+./images/e257cbe5d2c6aeaac56c7f6a31e765e6650b1d1d353684277c48a29c959ac092.webp
+Andy Johnson · Public domain
+https://commons.wikimedia.org/wiki/File:Marshmallows.jpg
 
 ./images/e2f4cfd0532e9a978732ac6491de1fbb67bb965761802b4ff7b268d6cd8a0445.webp
 Fir0002 · CC BY-SA 3.0
