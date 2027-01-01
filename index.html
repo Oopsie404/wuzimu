@@ -1322,7 +1322,9 @@ main.site-loading .header-tools {
   border:0; background:var(--iris); color:white;
 }
 #save-word:hover:not(:disabled) {background:#61487b;}
-#save-word.wb-saved {background:var(--surface); color:var(--iris); opacity:1;}
+#save-word[aria-pressed=true] {background:var(--surface); color:var(--iris); opacity:1;}
+#save-word[aria-pressed=true]:not(:disabled):hover {background:#eee7f4;}
+#save-word[aria-pressed=true]:not(:disabled):active {background:#dfd3eb;}
 /* Global actions sit beside the title, outside the four episode-specific tabs. */
 .daily-tools {
   display:flex; flex-direction:column; align-items:stretch; gap:2px;
@@ -3469,7 +3471,7 @@ function listenBlankIndexes(item, exercise) {
 <script>
 // A single episode is active per page. Saved examples are shared by all episodes on this origin.
 'use strict';
-window.createExampleLookup = function ({panel, episode, cards, esc, current, stop, enhanced, addWord, exists, pronounce}) {
+window.createExampleLookup = function ({panel, episode, cards, esc, current, stop, enhanced, addWord, removeWord, membership, pronounce}) {
   const normalize = s => s.toLowerCase().replace(/[‘’ʼ＇]/g, "'");
   const token = /\d+(?=[ap]\.m\b)|(?<![a-z])(?:ph\.d|(?:[a-z]\.)+[a-z])(?![a-z])(?:\.['‘’ʼ＇]d)?|[A-Za-z0-9À-ÖØ-öø-ÿ]+(?:['‘’ʼ＇-][A-Za-z0-9À-ÖØ-öø-ÿ]+)*/gi;
   const svg = path => '<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="'+path+'"/></svg>';
@@ -3625,10 +3627,12 @@ window.createExampleLookup = function ({panel, episode, cards, esc, current, sto
     if (!anchor || frame) return;
     frame = requestAnimationFrame(()=>{frame=0;place();});
   }
-  function saveLabel(label,disabled=true) {
-    save.disabled=disabled;
-    save.textContent=label;
-    save.classList.toggle('wb-saved',label==='已加入本段词卡');
+  function updateSaveButton() {
+    const status=selection && membership(selection);
+    const added=status==='personal', builtIn=status==='published';
+    save.disabled=!selection || builtIn;
+    save.setAttribute('aria-pressed',String(added || builtIn));
+    save.textContent=builtIn?'本段已有词卡':added?'已加入 · 取消加入':'＋ 加入本段词卡';
   }
   const own=(dict,key)=>dict && Object.hasOwn(dict,key)?dict[key]:undefined;
   function voiceURL(data,word) {
@@ -3813,7 +3817,7 @@ window.createExampleLookup = function ({panel, episode, cards, esc, current, sto
     gloss.textContent='查词中…';
     say.disabled=true;
     say.setAttribute('aria-label','朗读 '+headline.textContent);
-    saveLabel('加入本段词卡');
+    updateSaveButton();
     popup.hidden=false;
     popup.scrollTop=0;
     place();
@@ -3837,17 +3841,18 @@ window.createExampleLookup = function ({panel, episode, cards, esc, current, sto
     }
     say.disabled=false;
     sayWord(selection,feedback);
+    updateSaveButton();
     place();
-    const present=exists(selection);
-    saveLabel(present?'已加入本段词卡':'＋ 加入本段词卡',present);
     if (anchor===button && button.matches(':focus-visible')) say.focus({preventScroll:true});
   }
   save.addEventListener('click',()=>{
     if (!selection || save.disabled) return;
-    const item={...selection,sourceTerm:current().term};
-    const outcome=addWord(item);
-    saveLabel(outcome==='temporary'?'本次打开已加入':'已加入本段词卡');
-    if (outcome==='temporary') feedback.textContent='浏览器空间不足，刷新后可能丢失。';
+    const outcome=save.getAttribute('aria-pressed')==='true' ? removeWord(selection) :
+      addWord({...selection,sourceTerm:current().term});
+    if (!selection) return;
+    updateSaveButton();
+    if (outcome==='temporary') feedback.textContent='当前更改仅在本次打开时有效。';
+    else if (feedback.textContent==='当前更改仅在本次打开时有效。') feedback.textContent='';
     place();
   });
   popup.querySelector('.wb-x').onclick=()=>dismiss(true);
@@ -4716,6 +4721,11 @@ function matchWord(item,part) {
     return term===key || term===form;
   });
 }
+function membership(item) {
+  const id=matchWord(item,state.segmentIndex);
+  if (id===undefined) return 'absent';
+  return id<publishedCardCount?'published':'personal';
+}
 function mountWord(input,segmentIndex) {
   const source=lesson.cards[sourceOfWord(input)];
   const key=normalWord(input.key);
@@ -4773,9 +4783,57 @@ function addWord(item,segmentIndex=state.segmentIndex,legacy=false) {
     if (segmentIndex===state.segmentIndex) state.answersOpen=viewedAnswer!==null;
     reopenSection('cards');
   }
+  return commitWordChange('added');
+}
+
+function removeWord(item) {
+  const id=matchWord(item,state.segmentIndex);
+  if (id===undefined || id<publishedCardCount) return;
+  const word=personalCards[id-publishedCardCount];
+  const removingCurrent=viewedAnswer===id || (viewedAnswer===null && partReviewing()===id);
+  // A legacy bookmark is imported asynchronously on every visit. Leave the
+  // original database untouched, but do not restore this choice on reload.
+  if (word.legacy) (state.removedLegacyWords ??= []).push(word.key);
+  try {localStorage.removeItem(ignoreKeys[id]);} catch {}
+  const prefix='['+JSON.stringify(word.identity)+',';
+  for (const key of Object.keys(state.missedOn ?? {})) {
+    if (key.startsWith(prefix)) delete state.missedOn[key];
+  }
+  // Drop undo steps that only rated or advanced this word, then compact
+  // every remaining reference in the deck and its snapshots together.
+  state.cardUndo=state.cardUndo.filter((past,i,history)=>{
+    const next=history[i+1] ?? state;
+    return past.reviewing!==id && past.known.includes(id)===next.known.includes(id) &&
+      past.missCounts[id]===next.missCounts[id];
+  });
+  const shift=n=>n===id?null:n>id?n-1:n;
+  Object.assign(state,remapCardProgress(state,shift));
+  viewedAnswer=shift(viewedAnswer);
+  lastAnswerClick=null;
+  for (const list of [lesson.cards,cardTerms,ignoreKeys,formerIgnoreKeys]) list.splice(id,1);
+  personalCards.splice(id-publishedCardCount,1);
+  // Personal cards are appended in ascending order after the published deck.
+  knownIndexes.delete(allCards.pop());
+  cardOrder.pop();
+  for (const part of studyParts) part.cardIds=part.cardIds.filter(n=>n!==id).map(shift);
+  const skipped=[...ignoredCards].filter(n=>n!==id).map(shift);
+  ignoredCards.clear();
+  for (const n of skipped) ignoredCards.add(n);
+  if (!state.queue.length) {
+    state.answersOpen=true;
+    finishSection('cards',{celebrate:false});
+  }
+  return commitWordChange('removed',removingCurrent);
+}
+
+function commitWordChange(result,removingCurrent=false) {
   const persisted=save();
   daily?.invalidate();
-  if (state.tab==='cards' && viewedAnswer===null) {
+  if (removingCurrent) {
+    stopVoice();
+    renderCards(true);
+    readCard();
+  } else if (state.tab==='cards' && viewedAnswer===null) {
     const area=$('cards-content');
     if (area.querySelector('.answer-head')) renderCards(true);
     else {
@@ -4784,9 +4842,11 @@ function addWord(item,segmentIndex=state.segmentIndex,legacy=false) {
         header.nextElementSibling?.remove();
         header.outerHTML=cardProgress();
       }
+      const back=area.querySelector('[data-action="prev-card"]');
+      if (back && result==='removed') back.outerHTML=previousCardButton();
     }
   }
-  return persisted?'added':'temporary';
+  return persisted?result:'temporary';
 }
 
 
@@ -4831,7 +4891,10 @@ function adaptCardIds(saved) {
   lesson.cards.forEach((card,id)=> {
     if (card.previousTerm && !currentIds.has(card.previousTerm)) currentIds.set(card.previousTerm,id);
   });
-  const newId = id=>currentIds.get(oldTerms[id]);
+  return remapCardProgress(saved,id=>currentIds.get(oldTerms[id]));
+}
+
+function remapCardProgress(saved,newId) {
   const ids = items=>Array.isArray(items) ? items.map(newId).filter(Number.isInteger) : [];
   function convert(progress) {
     const counts = {};
@@ -4972,6 +5035,7 @@ function load() {
     const base=newProgress();
     if (!parsed || typeof parsed !== 'object') return base;
     const saved = adaptCardIds(parsed);
+    if (Array.isArray(saved.removedLegacyWords)) base.removedLegacyWords=saved.removedLegacyWords;
     base.tab = tabs.includes(saved.tab) ? saved.tab : base.tab;
     const previousParts = lesson.segmentPlans?.[saved.segmentCount];
     if (Number.isInteger(saved.segmentIndex) && previousParts?.[saved.segmentIndex]) {
@@ -5398,7 +5462,7 @@ const wordbook = $('panel-cards').dataset.dictionary ? window.createExampleLooku
   pronounce: (src, fallback) => speak(src, 1, false, null, fallback),
   current: () => answerDetailCard() ?? activeCard(),
   stop: stopVoice, enhanced: src => lesson.dialogueAudio?.[src],
-  addWord, exists: item=>matchWord(item,state.segmentIndex)!==undefined
+  addWord, removeWord, membership
 }) : null;
 
 function description(card) {
@@ -6215,6 +6279,7 @@ const daily = wordbook && document.querySelector('.daily-tools')?.dataset.index
   : null;
 if (wordbook) wordbook.readLegacy().then(items=>{
   for (const item of items) {
+    if (state.removedLegacyWords?.includes(normalWord(item.key))) continue;
     const id=sourceOfWord(item);
     if (id>=0) addWord({...item,sourceTerm:lesson.cards[id].term},partForWord(item),true);
   }
